@@ -46,6 +46,14 @@ const uint8_t LEFT_LPWM  = 6;   // reverse PWM
 const uint8_t RIGHT_RPWM = 9;   // forward PWM
 const uint8_t RIGHT_LPWM = 10;  // reverse PWM
 
+// ── Deck turned round on the chassis (2026-11-28) ────────────
+//   The deck now sits with the drive motors at the REAR.  The motor
+//   wiring was left as it was, so the motor on the LEFT/RIGHT pins
+//   above is now on the opposite side and turns the other way.
+//   true  = swap sides and reverse both motors in software (no rewiring)
+//   false = original layout (motors at the front), or after rewiring
+const bool MOTORS_AT_REAR = true;
+
 // ── Motor limits ─────────────────────────────────────────────
 const uint8_t PWM_MIN   = 0;
 const uint8_t PWM_MAX   = 255;
@@ -168,12 +176,14 @@ void loop() {
 // speed: -255 (full reverse) … 0 (stop) … +255 (full forward)
 void setLeftMotor(int16_t speed) {
   leftSpeed = constrain(speed, -PWM_MAX, PWM_MAX);
-  applyIBT2(LEFT_RPWM, LEFT_LPWM, leftSpeed);
+  if (MOTORS_AT_REAR) applyIBT2(RIGHT_RPWM, RIGHT_LPWM, -leftSpeed);
+  else                applyIBT2(LEFT_RPWM,  LEFT_LPWM,  leftSpeed);
 }
 
 void setRightMotor(int16_t speed) {
   rightSpeed = constrain(speed, -PWM_MAX, PWM_MAX);
-  applyIBT2(RIGHT_RPWM, RIGHT_LPWM, rightSpeed);
+  if (MOTORS_AT_REAR) applyIBT2(LEFT_RPWM,  LEFT_LPWM,  -rightSpeed);
+  else                applyIBT2(RIGHT_RPWM, RIGHT_LPWM, rightSpeed);
 }
 
 // Scale a commanded speed (-255..255) into -MOTOR_PWM_LIMIT..MOTOR_PWM_LIMIT.

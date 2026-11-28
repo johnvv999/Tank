@@ -10,11 +10,13 @@
 //  Swapping tools = pull 3 pins.  Trailers use a drawbar that hangs on the
 //  same two pins, with a vertical swivel pin at its back end.
 //
-//  The hitch bolts to the METAL chassis plate: a clamp under the plate's
-//  rear edge, 4x countersunk M3 down through the battery cradle floor,
-//  the rear tray tongue and the plate's two long rear slots.  The rear
-//  tray floor is also screwed down onto the hitch beam (2x M3), so a bump
-//  on the tray goes into the metal too.
+//  Motor end (John turned the deck round, 2026-11-28): the drive motors sit
+//  under the plate's rear edge, so the hitch keeps clear of them.  A thin
+//  flange under the plate takes 2x countersunk M2.5 down through the rear
+//  tray tongue, the base and the plate's one long slot.  Behind the plate
+//  the beam drops to full depth and its flat bottom sits on the top edge of
+//  the steel motor-end bracket, which carries the downward load.  The rear
+//  tray floor is also screwed down onto the beam (2x M3).
 //
 //  The servo cable runs in a channel along the top of the beam and comes
 //  up through the rear tray's wire slot to the UNO (D3).  No wire shows.
@@ -31,12 +33,17 @@ rake_lift = 0;        // rake angle about the lower pins (deg): -8 = 8 deg deepe
 /* ---------- interface ---------- */
 plate_t  = 3;          // metal plate thickness (John measured)
 pin_d    = 4.2;        // lower pins / link pins: M4
-// Real chassis (John's photos, 2026-11-25): behind the plate's rear edge the lower
-// chassis runs on for 100 mm with its top 30 mm below the plate; the tracks end
-// about 140 mm behind the edge; the plate top is 130 mm above the ground (John measured).
+// Motor end of the real chassis (John measured 2026-11-28), from the plate edge and
+// the plate TOP: the steel bracket leans outward, its top edge 38 mm out and 27 mm
+// down, 27 mm tall; tracks end 48 mm out; sprocket axle 12 mm out.  Plate top is
+// 130 mm above the ground.
 hdx = plate_L - 140;  cy = plate_W/2;   // the hitch was laid out on a 140 x 120 plate; shift it to the real one
-lower_L  = 100;  lower_z = -30;  ground_z = -130;
-hb_z0    = lower_z + 3;   // bottom of the hitch (flat, print bed): 3 mm above the lower chassis
+ground_z = -130;
+brk_x = plate_L + 38;  brk_top = -27;  brk_h = 27;
+motor_gap = 40;           // John measured (N): plate underside to the top of the motors; they reach 75 in from the edge (P)
+flange_t  = min(6, motor_gap - 2);   // flange under the plate, 2 mm clear of the motors
+thin_z0   = -plate_t - flange_t;     // beam bottom between the plate edge and the bracket
+hb_z0    = brk_top;       // bottom of the hitch (flat, print bed): sits on the bracket's top edge
 sx = 250 + hdx; sy = cy; sz = -14;          // servo output shaft (centre of the 60 mm face)
 P  = [278 + hdx, hb_z0 + 8];                     // lower pin axis (x, z)
 pin_y = [cy - 30, cy + 30];                     // lower pin pairs (tool arms sit between the ears)
@@ -52,7 +59,8 @@ sv_ear_L = 54.5; sv_ear_t = 2.5; sv_ear_h = 28;   // ears 28 mm up from the bott
 sv_x0 = sx - 30;  sv_y0 = sy - sv_H;
 
 /* ---------- beam / head ---------- */
-clamp_x0 = plate_L - 17;  clamp_y = [16, 118];  clamp_t = 8;   // clamp stays clear of the rear corner screws' nuts
+flange_x0 = hitch_bolt_x - 8;  flange_y = [hitch_bolt_y[0] - 8, hitch_bolt_y[1] + 8];
+beam_x1 = plate_L + 0.5; // full depth all the way: the motors are 40 mm under the plate, 16 below the hitch
 beam_y   = [cy - 25, cy + 25];
 head_x   = [210 + hdx, 270 + hdx];  head_y = [cy - 44, cy + 44];  head_top = -4;
 beam_top = tray_z - 0.5;   // just under the rear tray floor
@@ -71,14 +79,14 @@ module ear_pair(y) {
 module hitch() {
     difference() {
         union() {
-            // clamp under the plate's rear edge, wings chamfered 45 deg underneath (prints without support)
+            // flange under the plate (2x M2.5 nuts), chamfered 45 deg down into the beam (prints without support)
             hull() {
-                rbox(clamp_x0, plate_L, clamp_y[0], clamp_y[1], -plate_t - clamp_t, -plate_t, 4);
-                rbox(clamp_x0 + 20, plate_L, beam_y[0], beam_y[1], hb_z0, hb_z0 + 1, 4);
+                rbox(flange_x0, plate_L, flange_y[0], flange_y[1], thin_z0, -plate_t, 4);
+                rbox(flange_x0 + 18, plate_L, beam_y[0], beam_y[1], hb_z0, hb_z0 + 1, 4);   // 45 deg
             }
-            // beam under the rear tray: below the plate up to its edge, full height behind it
             rbox(plate_L - 2, plate_L + 4, beam_y[0], beam_y[1], hb_z0, -plate_t, 1);
-            rbox(plate_L + 0.5, head_x[0] + 5, beam_y[0], beam_y[1], hb_z0, beam_top, 3);
+            // beam: thin over the motors, full depth from the bracket's top edge back to the head
+            rbox(beam_x1, head_x[0] + 5, beam_y[0], beam_y[1], hb_z0, beam_top, 3);
             // head: servo housing, 5 mm rounded outside edges
             hull() {
                 rbox(head_x[0], head_x[1], head_y[0], head_y[1], hb_z0, head_top - rnd, rnd);
@@ -89,13 +97,14 @@ module hitch() {
         }
         // bolts up into the plate: hex nut pockets from below
         for (y = hitch_bolt_y) translate([hitch_bolt_x, y, 0]) {
-            translate([0, 0, -20]) cylinder(d = m3, h = 30);
-            translate([0, 0, -60]) cylinder(d = 6.4, h = 60 - plate_t - 5, $fn = 6);
+            translate([0, 0, -20]) cylinder(d = hb_d, h = 30);
+            translate([0, 0, hb_z0 - 1]) cylinder(d = 6.0, h = thin_z0 + 2.5 - hb_z0 + 1, $fn = 6);   // M2.5 nut pushed up from below; seats 2.5 under the flange top... (M2.5 x 16 countersunk)
         }
         // M3 nut pockets for the two screws coming down from the rear tray floor
-        for (x = [plate_L + 20, plate_L + 60]) translate([x, cy + 2.5, 0]) {
-            translate([0, 0, -12]) cylinder(d = m3, h = 13);
-            translate([0, 0, -12 - 30]) cylinder(d = 6.4, h = 30, $fn = 6);
+        for (x = [plate_L + 20, plate_L + 60]) translate([x, cy + 9, 0]) {
+            z0 = x < beam_x1 ? thin_z0 : hb_z0;
+            translate([0, 0, z0 - 1]) cylinder(d = m3, h = beam_top - z0 + 2);
+            translate([0, 0, z0 - 1]) cylinder(d = 6.4, h = 1 + (x < beam_x1 ? 3.5 : -12 - z0), $fn = 6);
         }
         // servo pocket (open top), ear slot, horn clearance
         translate([sv_x0 - 0.3, sv_y0 - 0.3, sz - sv_W/2 - 0.3]) cube([sv_L + 0.6, sv_H + 0.6, 40]);

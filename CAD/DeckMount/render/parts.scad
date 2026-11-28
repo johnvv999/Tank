@@ -19,18 +19,32 @@ module treads() { // grousers along the bottom run
 module wheels() {
     for (p = trk_pts) translate([p[0], trk_W/2, p[1]]) rotate([90, 0, 0]) cylinder(r = p[2] - trk_t - 2, h = trk_W - 10, center = true, $fn = 60);
 }
-if (what == "tracks") for (y = trk_y) translate([0, y, 0]) { track_loop(); treads(); }
-if (what == "wheels") for (y = trk_y) translate([0, y, 0]) wheels();
+// John turned the deck round on 2026-11-28: the drive motors are now at the REAR (+x).
+// The chassis below is traced from the old orientation, so turn it round under the deck.
+module chassis_turned() { translate([plate_L, 0, 0]) mirror([1, 0, 0]) children(); }
+if (what == "tracks") chassis_turned() for (y = trk_y) translate([0, y, 0]) { track_loop(); treads(); }
+if (what == "wheels") chassis_turned() for (y = trk_y) translate([0, y, 0]) wheels();
+// steel end brackets, leaning outward (John measured 2026-11-28, from the plate edge and top):
+// motor end top edge 38 out, 27 down, 27 tall; GPS end top edge 72 out, 72 down (height assumed 27).
+// The lean angle is assumed (25 deg).
+module end_bracket(x_top, z_top, h, dir) {
+    lean = 25;
+    hull() for (p = [[x_top, z_top], [x_top - dir*h*tan(lean), z_top - h]])
+        translate([p[0] - 1, 6, p[1] - 2]) cube([2, plate_W - 12, 2]);   // top edge exactly at z_top
+}
 if (what == "frame") {
     translate([0, 0, -3]) rrect(plate_L, plate_W, plate_r, 3);   // 3 mm plate
+    end_bracket(plate_L + 38, -27, 27, 1);
+    end_bracket(-72, -72, 27, -1);
+    translate([plate_L - 75, 8, -3 - 40 - 32]) cube([75 + 20, plate_W - 16, 32]);   // drive motors + gearboxes envelope: top 40 under the plate, 75 in from the edge (John)
+}
+if (what == "frame") chassis_turned() {
     // side plates: top 30 mm below the plate, running 100 mm past its rear edge
     for (y = [-6, plate_W]) translate([0, y + 6, 0]) rotate([90, 0, 0]) linear_extrude(6)
         polygon([[-30, -40], [-30, -100], [plate_L + 100, -100], [plate_L + 100, -30], [40, -30], [20, -40]]);
     for (y = [-6, plate_W]) for (p = trk_pts) translate([p[0], y + 3, p[1]]) rotate([90, 0, 0]) cylinder(d = 10, h = 14, center = true);   // axles
     translate([-30, 0, -100]) cube([plate_L + 130, plate_W, 3]);   // belly plate
-    translate([plate_L + 92, 0, -36]) cube([8, plate_W, 6]);       // rear cross bar
     for (x = hole_x, y = hole_y) translate([x, y, -30]) cylinder(d = 6, h = 27, $fn = 6);   // corner standoffs
-    for (y = [10, plate_W - 40]) translate([40, y, -75]) rotate([0, 90, 0]) cylinder(d = 25, h = 50);  // motors (stand-in)
 }
 if (what == "base") base();
 if (what == "trays") { front_tray(); rear_tray(); }

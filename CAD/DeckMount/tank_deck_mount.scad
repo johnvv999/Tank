@@ -44,12 +44,15 @@ hole_sx  = 125; hole_sy = 120;
 hole_x   = [(plate_L - hole_sx)/2, (plate_L + hole_sx)/2];
 hole_y   = [(plate_W - hole_sy)/2, (plate_W + hole_sy)/2];
 screw_head_d = 6.5;   // room for an M3 pan/button head on the cradle floor
-// Rear hitch (hitch.scad) bolts up through the plate's two long rear slots
-// John measured (2026-11-25): slot centre line 10 mm in from the rear edge,
-// slots at y 20..62 and 82..114 from the long edge.  The clamp under the
-// plate stays clear of the rear corner screws' nuts (13.5 mm in from the rear edge).
-hitch_bolt_x = plate_L - 10;
-hitch_bolt_y = [26, 56, 86, 108];
+// Rear hitch (hitch.scad).  John turned the deck round on 2026-11-28 so the drive
+// motors are at the REAR.  That end of the plate has ONE long slot (John measured):
+// centre line 25 mm in from the edge, 3 mm wide, from 25 to 110 mm off the long edge.
+// Two countersunk M2.5 go down through the rear tray tongue, the base and that slot
+// into nuts in the hitch's flange under the plate.
+hitch_bolt_x = plate_L - 25;
+hitch_bolt_y = [32, 103];
+hb_d   = 2.9;      // M2.5 clearance (the slot is only 3 mm wide)
+hb_csk = 5.2;      // countersunk M2.5 head
 m3_csk = 6.4;      // countersunk M3 head
 
 /* ---------- battery + adapter ---------- */
@@ -141,7 +144,7 @@ module base() {
         // corner screws
         for (x = hole_x, y = hole_y) translate([x, y, -1]) cylinder(d = m3, h = floor_t + 2);
         // rear hitch bolts (countersunk in the rear tray's tongue above)
-        for (y = hitch_bolt_y) translate([hitch_bolt_x, y, -1]) cylinder(d = m3, h = floor_t + 2);
+        for (y = hitch_bolt_y) translate([hitch_bolt_x, y, -1]) cylinder(d = hb_d, h = floor_t + 2);
         // finger scoops in the side walls to grip the battery
         for (y = [bay_y0 - wall_t - 1, bay_y0 + bay_W - 1])
             translate([plate_L/2, y, wall_h]) rotate([-90, 0, 0]) cylinder(d = 34, h = wall_t + 2);
@@ -275,15 +278,16 @@ module rear_tray_unmirrored() {
         for (p = uno_pts()) translate([p[0], p[1], -1]) cylinder(d = m3, h = tray_t + standoff_h + 2);
         // rear hitch: bolts through the tongue, and two countersunk M3 that tie the tray floor to the hitch beam
         for (y = hitch_bolt_y) translate([plate_L - hitch_bolt_x, y, -1]) {   // countersunk flush, the battery stands on them
-            cylinder(d = m3, h = lap_t + 2);
-            translate([0, 0, lap_t + 0.01 - (m3_csk - m3)/2]) cylinder(d1 = m3, d2 = m3_csk, h = (m3_csk - m3)/2 + 1);
+            cylinder(d = hb_d, h = lap_t + 2);
+            translate([0, 0, lap_t + 0.01 - (hb_csk - hb_d)/2]) cylinder(d1 = hb_d, d2 = hb_csk, h = (hb_csk - hb_d)/2 + 1);
         }
-        for (x = [-20, -60]) translate([x, plate_W/2 + 2.5, -1]) {
+        for (x = [-20, -60]) translate([x, plate_W/2 + 9, -1])   // y + 9: clear of the hitch cable channel and the UNO; fit before the GPS board
+            {
             cylinder(d = m3, h = tray_t + 2);
             translate([0, 0, tray_t + 1 - (m3_csk - m3)/2]) cylinder(d1 = m3, d2 = m3_csk, h = (m3_csk - m3)/2 + 0.01);
         }
         // wire pass-through between the UNO and the GPS (the hitch servo cable comes up here too)
-        translate([-45, plate_W/2, -1]) rotate([0, 0, 90]) slot(30, 7, tray_t + 2);   // clear of the UNO holes and the hitch screws
+        translate([-45, 56, -1]) rotate([0, 0, 90]) slot(28, 7, tray_t + 2);   // y 42..70: clear of the GPS standoff (it cut under it before), the UNO holes and the hitch screws; meets the hitch cable channel
         for (p = sq_holes(gps_pos, gps_board, gps_holes))
             radial_slot(p, [gps_pos[0] + gps_board/2, gps_pos[1] + gps_board/2]);
     }

@@ -55,15 +55,15 @@ Source: `hitch.scad`. It works like a small tractor hitch, so any tool swaps by 
 - **Sand rake:** 230 mm wide, 4 mm tines 28 mm long. Its arms reach down so the tines just touch the ground at rest (`ground_z`, 130 mm below the plate top, measured by John). It runs from 8° deeper than that to 28° raised, where the tines are about 37 mm clear of the ground, for turns. The rake bar sits about 40 mm behind the end of the tracks. The servo sets the depth. At full drag (about 20 N, which is about all the tracks can pull) it needs about 2.1 N·m, under two thirds of the servo's 3.4 N·m, so feed the servo 6 to 7.4 V rather than 5 V.
 - **Trailer:** the drawbar hangs on the same two pins and is held level by the link. A 6 mm vertical swivel pin at its back end takes the trailer's tongue eye. The mower trailer in the render is a stand-in.
 
-**Fit to the real chassis:** the lower chassis runs on 100 mm past the plate's rear edge with its top 30 mm below the plate (John). Nothing on the hitch goes lower than 27 mm below the plate, so it rides 3 mm above that part. The lower pins sit 38 mm behind its end. The clamp under the plate stops short of the corner screws' nuts.
+**Fit to the real chassis (motors at the rear, John 2026-11-28):** the deck is turned round so the drive motors sit at the hitch end. The motors are 40 mm under the plate and reach 75 mm in from the edge (John), so nothing on the hitch goes lower than 27 mm below the plate. The steel bracket at that end leans outward with its top edge 38 mm out and 27 mm down, and the beam's flat bottom sits on that edge. Section: [images/38_motor_end_hitch_section.png](images/38_motor_end_hitch_section.png).
 
-**Mounting to the metal:** a clamp sits under the plate's rear edge. 4x countersunk M3 x 18 go down through the rear tray's tongue, the cradle's end and the plate's two long rear slots into nuts in the clamp. They sit flush, so the battery stands on them. The rear tray floor is screwed down onto the hitch beam with 2x countersunk M3 x 12, so knocks on the rear tray also go into the plate.
+**Mounting to the metal:** a flange sits under the plate at the motor end. 2x countersunk M2.5 x 16 go down through the rear tray's tongue, the cradle's end and the plate's one long slot (3 mm wide, centre line 25 mm in, 25 to 110 mm from the long edge) into nuts in the flange. They sit flush, so the battery stands on them. The beam rests on the bracket's top edge, which takes the downward load. The rear tray floor is screwed down onto the hitch beam with 2x countersunk M3 x 12 (fit those before the GPS board).
 
 **Servo cable:** it runs from the servo pocket in a channel along the top of the beam, which the rear tray floor closes. It then comes up through the rear tray's wire slot to the UNO (D3). No wire shows.
 
 | STL | Qty | Notes |
 |---|---|---|
-| `hitch_hitch.stl` | 1 | Clamp, beam and head in one piece, printed upright (flat bottom). The clamp wings have 45° undersides. Use 6 walls and 40% infill |
+| `hitch_hitch.stl` | 1 | Flange, beam and head in one piece, printed upright (flat bottom). The flange has a 45° underside. Use 6 walls and 40% infill |
 | `hitch_lid.stl` | 1 | Servo pocket lid, 2x M3 |
 | `hitch_lift_arm.stl` | 1 | Bolts to the servo's round metal horn |
 | `hitch_link.stl` | 1 | Arm to tool mast, M4 pins |
@@ -169,7 +169,7 @@ The battery and adapter (about 1 kg) stay centred on the plate. The front tray c
 ### Check before printing
 
 1. **Clearance past the 135 mm ends.** The trays sit 2 to 17 mm above the plate, the covers reach 69 mm, and they stick out 62 mm forward and 90 mm back. Check that the side frames, the front slope and the rear rake don't get in the way. `front_ovh`, `rear_ovh` and `tray_W` (116, inside the plate width) are adjustable.
-2. **Which end is the front.** From John's photos, the rear is the end where the lower chassis runs on 100 mm past the plate; the hitch goes there. The IBT-2s go at the front. Swap the trays if not; the tongues are the same.
+2. **Which end is the front.** Since 2026-11-28 the drive motors are at the REAR (John turned the deck round). The hitch goes at the motor end, the IBT-2s at the front. The sketch's `MOTORS_AT_REAR` swaps and reverses the motors so no rewiring is needed, but the motor leads must now reach from the front tray to the rear.
 3. **Corner holes:** 125 x 120, measured. Print the base first and test-fit it on the plate.
 4. **Battery length.** The hood's end walls take a battery up to 136.8 mm. The file refuses to render if `bat_L` doesn't fit.
 5. **Switch height.** The switch faces the front (John). Its height (`sw_drop`, 40 mm below the top) is from a photo.
