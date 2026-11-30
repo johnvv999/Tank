@@ -104,7 +104,7 @@ rad_top = [78, 58];   // flat top, sized so every side slopes at 45 deg or steep
 module radome_shape(o) {   // o = 0 outside, 1 inside
     t = o ? rad_t : 0;
     hull() {
-        translate([0, 0, -rad_skirt]) cylinder(r = plate_d/2 + 1.6 + 0.3 + rad_t - t, h = 2, $fn = 120);
+        translate([0, 0, -rad_skirt]) cylinder(r = plate_d/2 + 1.6 + 0.3 + rad_t - t, h = rad_skirt + 1, $fn = 120);   // skirt runs straight up to 1 mm above the plate: the bore over the ring used to cut through the sloping wall (empty layers, John 2026-11-30)
         translate([0, 0, ann_H + rad_gap + rad_t - t - 0.01]) linear_extrude(0.01) offset(r = 18 - t) square([rad_top[0] - 36, rad_top[1] - 36], center = true);
     }
 }
