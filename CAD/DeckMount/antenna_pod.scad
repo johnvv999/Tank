@@ -20,8 +20,8 @@ cup_r   = 1.5;     // rounding on the cup's top outer edge
 hub_d   = 40;      // cable bend radius 20 mm (RG174 is fine at 15+)
 plate_d = 102;  plate_th = 1.6;   // steel plate (John)
 lid_t   = 4;       // lid thickness at the bayonet lugs (sets the cup's slots)
-lid_top = lid_t + 4;   // lid body is 8 thick (stands 4 mm proud of the cup) so the plate's welded nut drops into a pocket
-nut_af = 14.0; nut_h = 5.6;   // nut welded under the steel plate: John measured 14 mm across (2026-11-30); thickness assumed
+lid_top = lid_t + 5;   // lid body is 9 thick (stands 5 mm proud of the cup): the 6 mm welded nut drops into a pocket with a 2.5 mm floor under it
+nut_af = 14.0; nut_h = 6.3;   // nut welded under the steel plate: John measured 14 mm across, 6 mm deep (+0.3 for the weld), 2026-11-30
 lug_n   = 3;  lug_w = 10;  lug_h = 2.5;
 
 module pod_cup() {
