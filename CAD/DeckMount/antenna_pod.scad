@@ -21,7 +21,7 @@ hub_d   = 40;      // cable bend radius 20 mm (RG174 is fine at 15+)
 plate_d = 102;  plate_th = 1.6;   // steel plate (John)
 lid_t   = 4;       // lid thickness at the bayonet lugs (sets the cup's slots)
 lid_top = lid_t + 4;   // lid body is 8 thick (stands 4 mm proud of the cup) so the plate's welded nut drops into a pocket
-nut_af = 11.1; nut_h = 5.6;   // 1/4-20 hex nut welded under the steel plate (7/16 in across flats)
+nut_af = 14.0; nut_h = 5.6;   // nut welded under the steel plate: John measured 14 mm across (2026-11-30); thickness assumed
 lug_n   = 3;  lug_w = 10;  lug_h = 2.5;
 
 module pod_cup() {
@@ -74,7 +74,7 @@ module pod_lid() {
         // 1/4-20 bolt (6.8 mm clearance), head underneath; pocket on top for the nut welded under the plate,
         // leaving a 2.2 mm floor for the bolt head to pull against
         translate([0, 0, -1]) cylinder(d = 6.8, h = lid_top + 2);
-        translate([0, 0, lid_top - nut_h - 0.2]) cylinder(d = nut_af/cos(30) + 0.6, h = nut_h + 1, $fn = 48);
+        translate([0, 0, lid_top - nut_h - 0.2]) cylinder(d = nut_af/cos(30) + 1.0, h = nut_h + 1, $fn = 48);   // round: fits 14 across flats (16.2 across corners) plus some weld
         // cable notch through the lip and lid edge (turn the lid so it faces the puck's cable)
         translate([plate_d/2 - 6, -4, -1]) cube([12, 8, lid_top + plate_th + 2]);
         // two finger dimples to twist it
