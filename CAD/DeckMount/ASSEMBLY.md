@@ -88,6 +88,8 @@ The hitch fixes on at the motor end: a flange under the plate with 2 screws thro
 
 ![](images/38_motor_end_hitch_section.png)
 
+![](images/44_hitch_exploded.png)
+
 1. Lay the **servo** on its side in the hitch head's pocket, shaft toward the lift-arm slot. Screw its ears into the head with 4x M3 x 8.
 2. Lay the servo cable in the channel along the top of the beam toward the plate.
 3. Screw the **lid** over the servo pocket (2x M3 x 8).
