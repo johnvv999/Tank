@@ -84,6 +84,10 @@ For a slick finish on the casing (hood and covers), use matte black PETG at 0.16
 
 ## 6. Rear hitch (optional)
 
+The hitch fixes on at the motor end: a flange under the plate with 2 screws through the plate's long slot, and the beam resting on the steel bracket.
+
+![](images/38_motor_end_hitch_section.png)
+
 1. Lay the **servo** on its side in the hitch head's pocket, shaft toward the lift-arm slot. Screw its ears into the head with 4x M3 x 8.
 2. Lay the servo cable in the channel along the top of the beam toward the plate.
 3. Screw the **lid** over the servo pocket (2x M3 x 8).
@@ -99,7 +103,7 @@ For a slick finish on the casing (hood and covers), use matte black PETG at 0.16
 
 The only wires that show outside the finished shell are the adapter's two leads.
 
-1. **Motors:** run the motor wires forward along the side lanes beside the cradle walls to the IBT-2 motor terminals, left motor to the left driver.
+1. **Motors:** the motors are at the rear now, so their wires run forward the full length of the side lanes beside the cradle walls to the IBT-2 motor terminals at the front. Make sure the leads are long enough. Keep each motor on the IBT-2 it was on before the deck was turned round: the sketch's `MOTORS_AT_REAR = true` swaps the sides and the directions in software. Do a slow test drive first; if a track runs backwards, swap that motor's two wires.
 2. **Signals and UNO power:** run the UNO-to-IBT-2 signal wires, and a thin 18 V feed to the UNO's VIN, along the right lane between the trays. Each IBT-2 takes its logic VCC from the UNO's 5 V, never from the battery.
 3. **Battery power** comes from the adapter in step 8. Its leads go to the IBT-2 B+ / B- terminals through the left lane.
 4. Tie the bundles down with cable ties through the slots near the plate edges, so nothing rides up into the hood.

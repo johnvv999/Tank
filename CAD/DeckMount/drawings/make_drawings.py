@@ -41,7 +41,7 @@ WALL, WALL_H, END_WALL, END_H = 2.4, 22.0, 1.2, 12.0
 BAY_L, BAY_W = BL + 1.6, BW + 2.0
 STANDOFF, LIP_H = 11.0, 10.0
 # trays (match tank_deck_mount.scad)
-FRONT_OVH, REAR_OVH, TRAY_W, LAP_L, LAP_T = 62, 80, 116, 30.0, 2.0
+FRONT_OVH, REAR_OVH, TRAY_W, LAP_L, LAP_T = 62, 90, 116, 30.0, 4.0
 TRAY_T = 5.0
 CASE_TOP, SHOULDER, TOWER_OUT, HOOD_TOP = FLOOR + 65.0, 70.1, 30 + 5 + 14 + 4.8, FLOOR + 146.0
 TOWER_CX = (PL - BAY_L) / 2 + 0.8 + 80 + 15   # upright: switch face 80 mm behind the battery's front end (John)
@@ -138,7 +138,7 @@ def fit_drawing():
     ax.text(ux + 34, uy + 26, "UNO R4 WiFi\n68.6 x 53.3", color="white", ha="center", va="center", fontsize=9)
     ax.annotate("USB-C faces\nthe rear", xy=(PL + REAR_OVH - 6, uy + 30), xytext=(PL + REAR_OVH + 6, uy + 26),
                 fontsize=9, arrowprops=dict(arrowstyle="->", lw=0.8))
-    gx, gy = PL + REAR_OVH - 12 - 43.2, PW - ty0 - 7 - 43.2
+    gx, gy = PL + REAR_OVH - 6 - 43.2, PW - ty0 - 7 - 43.2
     ax.add_patch(Rectangle((gx, gy), 43.2, 43.2, fc=RED, ec="k", alpha=0.8))
     ax.text(gx + 21.6, gy + 21.6, "GPS\n43 x 43", color="white", ha="center", va="center", fontsize=9)
     for x in (0, PL):
@@ -193,7 +193,7 @@ def fit_drawing():
                 ha="center", fontsize=10, arrowprops=dict(arrowstyle="-|>", lw=2, color="#2b8a3e"))
     dim(ax, (PL, FLOOR), (PL, FLOOR + TOTAL_H), "150", off=26, side=-1)
     dim(ax, (-FRONT_OVH, zb), (-FRONT_OVH, zb + 43), "≈43", off=8, fs=9)
-    ax.text(PL / 2, -14, "tray tongue (2) slides under the cradle's stepped floor; the kit's corner screws clamp both",
+    ax.text(PL / 2, -14, "tray tongue (4) slides under the cradle's stepped floor; the kit's corner screws clamp both",
             ha="center", fontsize=9, color="#495057")
     ax.set_title("Side view (mm), front on the left. Black line = casing", fontsize=13, loc="left")
     ax.set_xlim(-FRONT_OVH - 22, PL + REAR_OVH + 30); ax.set_ylim(-22, FLOOR + TOTAL_H + 34)
@@ -247,12 +247,12 @@ def wiring_drawing():
     ux, uy = PL + REAR_OVH - 6 - 68.6, ty0 + 3.5
     ax.add_patch(Rectangle((ux, uy), 68.6, 53.3, fc="#0b7285", ec="k", alpha=0.75))
     ax.text(ux + 34, uy + 26, "UNO R4", color="white", ha="center", va="center", fontsize=9)
-    gx, gy = PL + REAR_OVH - 12 - 43.2, PW - ty0 - 7 - 43.2
+    gx, gy = PL + REAR_OVH - 6 - 43.2, PW - ty0 - 7 - 43.2
     ax.add_patch(Rectangle((gx, gy), 43.2, 43.2, fc=RED, ec="k", alpha=0.6))
     ax.text(gx + 21.6, gy + 21.6, "GPS", color="white", ha="center", va="center", fontsize=9)
     # plate slots the motor wires come up through (approximate, from the plate scan)
-    for y in (6.0, PW - 6.0):
-        ax.add_patch(FancyBboxPatch((40, y - 1.4), 50, 2.8, boxstyle="round,pad=0,rounding_size=1.4", fc="white", ec="k", lw=0.8))
+    for y in (6.0, PW - 6.0):   # chassis turned round 2026-11-28 (motors at the rear), so the slots moved with it
+        ax.add_patch(FancyBboxPatch((PL - 90, y - 1.4), 50, 2.8, boxstyle="round,pad=0,rounding_size=1.4", fc="white", ec="k", lw=0.8))
     def path(pts, col, lw=3.2, ls="-"):
         xs, ys = zip(*pts); ax.plot(xs, ys, color=col, lw=lw, ls=ls, solid_capstyle="round", solid_joinstyle="round")
     PWR, MOT, SIG = "#e03131", "#f08c00", "#1c7ed6"
@@ -276,7 +276,7 @@ def wiring_drawing():
                 xy=(TOWER_CX - 27.5, 51), xytext=(TW_CX - 75, PW + 22), fontsize=9.5, arrowprops=dict(arrowstyle="->", lw=0.8))
     ax.annotate("hidden wire lanes under the hood\n(13 mm wide, between the cradle walls\nand the hood sides)", xy=(110, PW - 9), xytext=(150, PW + 22),
                 fontsize=9.5, arrowprops=dict(arrowstyle="->", lw=0.8))
-    ax.annotate("motor wires come up from the chassis\nthrough the plate's edge slots", xy=(80, 6), xytext=(60, -30),
+    ax.annotate("motor wires come up from the chassis\nthrough the plate's edge slots", xy=(PL - 65, 6), xytext=(60, -30),
                 fontsize=9.5, arrowprops=dict(arrowstyle="->", lw=0.8))
     ax.annotate("lanes continue into the trays through\npassages in the hood ends and notches\nin the tray rib, under the boards", xy=(-3, 9), xytext=(-FRONT_OVH - 10, -30),
                 fontsize=9.5, arrowprops=dict(arrowstyle="->", lw=0.8))
