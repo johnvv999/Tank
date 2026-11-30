@@ -45,7 +45,7 @@ module pod_cup() {
         // cable exit down into the rear cover
         translate([ant_exit[0] - ant_c[0], ant_exit[1] - ant_c[1], -1]) cylinder(d = 10, h = pod_t + 2);
         // M3 screws down into the cover (heads inside the cup)
-        for (a = ant_screw_a) translate([ant_screw_r*cos(a), ant_screw_r*sin(a), -1]) cylinder(d = m3, h = pod_t + 2);
+        for (p = ant_screws) translate([p[0], p[1], -1]) cylinder(d = m3, h = pod_t + 2);
         // antenna cable notches through the rim: the lid's cable notch lines up with one of them whichever
         // way the lid is locked. The cable comes over the plate edge, down through here and under the lid.
         for (i = [0 : lug_n - 1]) rotate([0, 0, i*360/lug_n]) translate([pod_d/2 - pod_t - 1, -2, pod_h - lid_t - 4.5]) cube([pod_t + 2, 4, 10]);

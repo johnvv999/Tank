@@ -18,9 +18,9 @@ All parts are PETG on a 0.4 mm nozzle with 0.2 mm layers, 4 walls, 5 top and 5 b
 | `deck_mount_front_tray` | 1 | Floor down | Ready. Reprint: 4 mm tongue, step on the side walls |
 | `deck_mount_rear_tray` | 1 | Floor down | Ready. Reprint: 4 mm tongue, 10 mm longer for the GPS plug, UNO holes corrected, step on the side walls, M2.5 hitch holes, wire slot clear of the GPS standoff |
 | `deck_mount_front_cover` | 1 | Top down (already flipped) | Ready. Reprint: side skirts, 2 mm taller |
-| `deck_mount_rear_cover` | 1 | Top down (already flipped) | Ready. Reprint: 10 mm longer to match the rear tray, side skirts, 2 mm taller |
+| `deck_mount_rear_cover` | 1 | Top down (already flipped) | Ready. Reprint: 10 mm longer to match the rear tray, side skirts, 2 mm taller, third pod screw hole |
 | `deck_mount_hood` | 1 | Open side down | Ready (reprint if yours has the small 24 x 30 switch window) |
-| `antenna_pod_cup` | 1 | Floor down | Ready (reprint if its rim has no cable notches) |
+| `antenna_pod_cup` | 1 | Floor down | Ready. Reprint: third screw hole moved so all 3 land on the rear cover ([picture](images/42_pod_screws.png)) |
 | `antenna_pod_lid` | 1 | Flat, lugs down | Ready (reprint if yours has no nut pocket on top) |
 | `antenna_pod_radome` | 1 | Top down, as loaded | Optional antenna cover: plain PETG/PLA/ASA, light colour, no carbon-fibre or metal fill |
 | `hitch_hitch` | 1 | Flat bottom down, 6 walls, 40% infill | Ready. Reprint: redesigned for the motor end ([section](images/38_motor_end_hitch_section.png)) |

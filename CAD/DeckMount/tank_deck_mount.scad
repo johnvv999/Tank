@@ -106,7 +106,11 @@ hook_w   = 50;    // cover hook width
 /* ---------- GPS antenna pod on the rear cover (antenna_pod.scad) ---------- */
 ant_c    = [-62, 60];   // pod centre in rear-cover coordinates (= 62 mm behind the plate's rear edge)
 ant_exit = [-62, 86];   // cable down into the rear tray, right above the GPS board
-ant_screw_r = 44; ant_screw_a = [90, 210, 330];
+ant_screw_r = 44; ant_screw_a = [90, 210, 330];   // original pattern (kept for reference)
+// Pod screws relative to ant_c.  The 210 deg hole of the original pattern fell 10 mm past the back of
+// the rear cover, so the cover only had 2 holes (John, 2026-11-29).  The third screw moved in to
+// (-18, -22): on the cover, with room for its nut inside the back wall, and clear of the cup's hub.
+ant_screws = [[0, 44], [44*cos(330), 44*sin(330)], [-18, -22]];
 $fn = 40;
 
 bay_L  = bat_L + 2*end_clear;  bay_W = bat_W + 2*side_clear;
@@ -427,7 +431,7 @@ module rear_cover_unmirrored() {
         // antenna cable comes down from the pod here (an SMA plug passes a 10 mm hole)
         translate([ant_exit[0], ant_exit[1], case_top - 5]) cylinder(d = 10, h = 10);
         // 3x M3 holding the antenna pod (nuts inside the cover)
-        for (a = ant_screw_a) translate([ant_c[0] + ant_screw_r*cos(a), ant_c[1] + ant_screw_r*sin(a), case_top - 5]) cylinder(d = m3, h = 10);
+        for (p = ant_screws) translate([ant_c[0] + p[0], ant_c[1] + p[1], case_top - 5]) cylinder(d = m3, h = 10);
         // vents moved to the side next to the UNO (the pod covers the top)
         for (i = [0:5]) translate([-rear_ovh + 14 + i*9, ty0 - 1, tray_z + tray_t + bump_h + 12]) cube([3.2, case_t + 2, 24]);
     }
