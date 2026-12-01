@@ -24,6 +24,7 @@ All parts are PETG on a 0.4 mm nozzle with 0.2 mm layers, 4 walls, 5 top and 5 b
 | `antenna_pod_lid` | 1 | Flat, lugs down | Ready (reprint if yours has no nut pocket on top) |
 | `antenna_pod_radome` | 1 | Top down, as loaded | Optional antenna cover: plain PETG/PLA/ASA, light colour, no carbon-fibre or metal fill |
 | `hitch_hitch` | 1 | Flat bottom down, 6 walls, 40% infill | Ready. Reprint: redesigned for the motor end ([section](images/38_motor_end_hitch_section.png)) |
+| `hitch_spacer` | 1 | Flat top down, cheeks up, 40% infill | New 2026-12-01: fills the 13 mm gap between the hitch beam and the steel bracket |
 | `hitch_lid`, `hitch_lift_arm`, `hitch_link` | 1 each | Flat | Ready |
 | `hitch_rake_frame`, `hitch_rake_bar` | 1 each | As loaded (the bar prints tines up) | Ready |
 | `hitch_drawbar` | 1 | As loaded | Ready |
@@ -97,6 +98,10 @@ The hitch fixes on at the motor end: a flange under the plate with 2 screws thro
    - The UNO and GPS nuts hang below the rear tray floor, right over the beam. The current `hitch_hitch.stl` has clearance pockets for them. If your hitch was printed before 2026-12-01, drill the 4 pockets shown below (10 mm wide, 8 mm deep) or it won't sit flat.
 
 ![](images/45_hitch_drill_clearance.png)
+
+   - The steel bracket's top edge sits 13 mm below the hitch beam. Glue the **spacer** (`hitch_spacer`) onto the bracket's top edge, centred under the beam, with the edge in its slot. Epoxy works best on the steel; let it set before you load the hitch.
+
+![](images/46_hitch_spacer.png)
 
 4. Slide the hitch's flange under the plate's rear (motor) edge, with the beam running back over the motors and resting on the steel bracket's top edge.
 5. Put the **rear tray** back, tongue in its pocket. Push 2x countersunk M2.5 x 16 down through the tongue, the base and the plate's long slot into the nuts pushed up into the flange from below. They sit flush, so the battery stands on them.

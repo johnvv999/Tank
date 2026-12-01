@@ -220,9 +220,24 @@ module hitch_asm() {
     if (tool == "trailer") { color("#3a3d42") drawbar(); color("silver") link_bar(arm_tip(90), mast_at(0)); }
 }
 
+
+// spacer saddle (John, 2026-12-01): the real bracket top sits 13 mm lower than the
+// model's (the hitch sits flat but floats 13 mm above it).  The saddle straddles the
+// bracket's top edge and is glued to it; the beam rests on its flat top.  The slot is
+// vertical and wide enough for the bracket's 25 deg lean over its 6 mm depth.
+brk_gap  = 13;            // measured: hitch underside to bracket top edge
+sp_len   = 22;  sp_cheek = 6;  sp_slot = 7.5;
+sp_slot_x = [brk_x - 1.5 - sp_cheek*tan(25) - 0.6, brk_x + 1.5 + 0.6];   // steel up to 3 mm
+module spacer() {
+    difference() {
+        rbox(brk_x - sp_len/2 - 2, brk_x + sp_len/2 - 2, beam_y[0], beam_y[1], hb_z0 - brk_gap - sp_cheek, hb_z0, 2);
+        translate([sp_slot_x[0], beam_y[0] - 1, hb_z0 - brk_gap - sp_cheek - 1]) cube([sp_slot_x[1] - sp_slot_x[0], beam_y[1] - beam_y[0] + 2, sp_cheek + 1]);
+    }
+}
 if (part == "hitch_asm") hitch_asm();
 else if (part == "hitch") translate([0, 0, -hb_z0]) hitch();       // printed upright, flat bottom
 else if (part == "lid") translate([0, 0, -head_top]) lid();
+else if (part == "spacer") translate([0, 0, hb_z0]) rotate([180, 0, 0]) spacer();   // turned over: flat top on the bed, cheeks up (a rotation, not a mirror)
 else if (part == "lift_arm") translate([0, 0, 4]) rotate([-90, 0, 0]) translate([-sx, -sy - 1, -sz]) lift_arm(0);   // flat
 else if (part == "link") translate([0, 0, link_y + 3.5]) rotate([-90, 0, 0]) link_bar([0, 0], [link_len, 0]);   // flat
 else if (part == "rake_frame") translate([0, 0, -(P[1] + rake_bar_rel[1] - 6)]) rake_frame(0);   // as installed: arms slope about 60 deg, cross tube bridges
