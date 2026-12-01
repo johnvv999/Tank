@@ -46,10 +46,10 @@ hole_y   = [(plate_W - hole_sy)/2, (plate_W + hole_sy)/2];
 screw_head_d = 6.5;   // room for an M3 pan/button head on the cradle floor
 // Rear hitch (hitch.scad).  John turned the deck round on 2026-11-28 so the drive
 // motors are at the REAR.  That end of the plate has ONE long slot (John measured):
-// centre line in line with the corner screw holes (John 2026-12-01; first measured as 25), 3 mm wide, from 25 to 110 mm off the long edge.
+// centre line 25 mm in from the edge, 3 mm wide, from 25 to 110 mm off the long edge.
 // Two countersunk M2.5 go down through the rear tray tongue, the base and that slot
 // into nuts in the hitch's flange under the plate.
-hitch_bolt_x = hole_x[1];   // John 2026-12-01: the slot is in line with the corner screw holes (13.5 from the edge), not 25
+hitch_bolt_x = plate_L - 25;
 hitch_bolt_y = [32, 103];
 hb_d   = 2.9;      // M2.5 clearance (the slot is only 3 mm wide)
 hb_csk = 5.2;      // countersunk M2.5 head
