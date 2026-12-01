@@ -35,7 +35,8 @@ For a slick finish on the casing (hood and covers), use matte black PETG at 0.16
 | What | Qty | Used for |
 |---|---|---|
 | M3 x 16 + nyloc nut | 4 | Corners: down through tray tongue + base + plate, nut under the plate (no standoffs) |
-| M3 x 20 + nut | 16 | 8 for the IBT-2s, 4 for the UNO, 4 for the GPS |
+| M3 x 20 + nut | 8 | The IBT-2s |
+| M3 x 25 + nut | 8 | 4 for the UNO, 4 for the GPS (20 mm leaves no thread past the nut) |
 | M3 x 10 + nut | 3 | Antenna pod to the rear cover (nuts inside the cover) |
 | 1/4-20 x 3/8" button-head bolt + 1/4" flat washer | 1 | Up through the pod lid into the antenna plate's welded nut |
 | Cable ties (small) | about 10 | Through the slots near each plate edge |
@@ -93,6 +94,10 @@ The hitch fixes on at the motor end: a flange under the plate with 2 screws thro
 1. Lay the **servo** on its side in the hitch head's pocket, shaft toward the lift-arm slot. Screw its ears into the head with 4x M3 x 8.
 2. Lay the servo cable in the channel along the top of the beam toward the plate.
 3. Screw the **lid** over the servo pocket (2x M3 x 8).
+   - The UNO and GPS nuts hang below the rear tray floor, right over the beam. The current `hitch_hitch.stl` has clearance pockets for them. If your hitch was printed before 2026-12-01, drill the 4 pockets shown below (10 mm wide, 8 mm deep) or it won't sit flat.
+
+![](images/45_hitch_drill_clearance.png)
+
 4. Slide the hitch's flange under the plate's rear (motor) edge, with the beam running back over the motors and resting on the steel bracket's top edge.
 5. Put the **rear tray** back, tongue in its pocket. Push 2x countersunk M2.5 x 16 down through the tongue, the base and the plate's long slot into the nuts pushed up into the flange from below. They sit flush, so the battery stands on them.
 6. Screw the rear tray floor to the beam with 2x countersunk M3 x 12 (the holes are already in the tray; do this before the GPS board goes on). Then fit the rear corner screws.

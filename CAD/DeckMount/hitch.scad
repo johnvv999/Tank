@@ -106,6 +106,10 @@ module hitch() {
             translate([0, 0, z0 - 1]) cylinder(d = m3, h = beam_top - z0 + 2);
             translate([0, 0, z0 - 1]) cylinder(d = 6.4, h = 1 + (x < beam_x1 ? 3.5 : -12 - z0), $fn = 6);
         }
+        // clearance under the UNO and GPS screws: their nuts (and up to 25 mm screws) poke
+        // below the rear tray floor right where the beam sits (John, 2026-12-01: the hitch could not go on)
+        for (p = concat(uno_pts(), sq_holes(gps_pos, gps_board, gps_holes)))
+            translate([plate_L - p[0], p[1], -8]) cylinder(d = 10, h = 20);
         // servo pocket (open top), ear slot, horn clearance
         translate([sv_x0 - 0.3, sv_y0 - 0.3, sz - sv_W/2 - 0.3]) cube([sv_L + 0.6, sv_H + 0.6, 40]);
         translate([sx - 10 - sv_ear_L/2 - 0.4, sv_y0 + sv_ear_h - 0.3, sz - sv_W/2 - 0.3]) cube([sv_ear_L + 0.8, sv_ear_t + 0.6, 40]);
