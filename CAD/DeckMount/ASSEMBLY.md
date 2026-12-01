@@ -40,7 +40,7 @@ For a slick finish on the casing (hood and covers), use matte black PETG at 0.16
 | M3 x 10 + nut | 3 | Antenna pod to the rear cover (nuts inside the cover) |
 | 1/4-20 x 3/8" button-head bolt + 1/4" flat washer | 1 | Up through the pod lid into the antenna plate's welded nut |
 | Cable ties (small) | about 10 | Through the slots near each plate edge |
-| **Hitch only:** countersunk M2.5 x 16 + nut | 2 | Rear tray tongue + base + the plate's long slot into the hitch flange |
+| **Hitch only:** countersunk M2.5 x 16 + nut | 2 | Rear tray tongue + base + the plate's long slot into the hitch flange. For a hitch printed before 2026-12-01, use M2.5 x 20 threaded into a 2.2 mm pilot instead (see the drilling template) |
 | **Hitch only:** countersunk M3 x 12 + nut | 2 | Rear tray floor down into the hitch beam |
 | **Hitch only:** M3 x 8 | 6 | 4 servo ears, 2 for the servo lid |
 | **Hitch only:** M4 x 30 + R-clip | 4 | 2 lower pins, plus 2 for the lift link |
@@ -94,12 +94,12 @@ The hitch fixes on at the motor end: a flange under the plate with 2 screws thro
 1. Lay the **servo** on its side in the hitch head's pocket, shaft toward the lift-arm slot. Screw its ears into the head with 4x M3 x 8.
 2. Lay the servo cable in the channel along the top of the beam toward the plate.
 3. Screw the **lid** over the servo pocket (2x M3 x 8).
-   - The UNO and GPS nuts hang below the rear tray floor, right over the beam. The current `hitch_hitch.stl` has clearance pockets for them. If your hitch was printed before 2026-12-01, drill the 4 pockets shown below (10 mm wide, 8 mm deep) or it won't sit flat.
+   - The UNO and GPS nuts hang below the rear tray floor, right over the beam. The current `hitch_hitch.stl` has clearance pockets for them. If your hitch was printed before 2026-12-01, drill the 4 pockets shown below (10 mm wide, 8 mm deep) or it won't sit flat. The printable 1:1 template is `drawings/hitch_drill_template.pdf`; it also moves the M2.5 holes in line with the corner holes, where the plate's slot really is.
 
 ![](images/45_hitch_drill_clearance.png)
 
 4. Slide the hitch's flange under the plate's rear (motor) edge, with the beam running back over the motors and resting on the steel bracket's top edge.
-5. Put the **rear tray** back, tongue in its pocket. Push 2x countersunk M2.5 x 16 down through the tongue, the base and the plate's long slot into the nuts pushed up into the flange from below. They sit flush, so the battery stands on them.
+5. Put the **rear tray** back, tongue in its pocket. Push 2x countersunk M2.5 x 16 down through the tongue, the base and the plate's long slot into the nuts pushed up into the flange from below. The holes are in line with the corner screw holes, because that's where the slot is. They sit flush, so the battery stands on them.
 6. Screw the rear tray floor to the beam with 2x countersunk M3 x 12 (the holes are already in the tray; do this before the GPS board goes on). Then fit the rear corner screws.
 7. Bring the servo cable up through the rear tray's wire slot to the UNO (signal to D3). Power it from the BEC at 6 to 7.4 V, not from the UNO's 5 V.
 8. Bolt the **lift arm** to the servo horn.
