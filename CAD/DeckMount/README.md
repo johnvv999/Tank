@@ -102,7 +102,7 @@ Source: `antenna_pod.scad`. A round pod sits on top of the rear cover, held by 3
 ## Power: no DC-DC converter needed
 
 - **IBT-2:** the BTS7960 motor supply runs up to about 27 V, and the Ryobi pack is 18 V nominal, about 20 V full. Feed the IBT-2's logic VCC from the UNO's 5 V, never from the battery.
-- **UNO R4 WiFi:** VIN accepts 6 to 24 V, so it runs straight from the pack.
+- **UNO R4 WiFi:** VIN accepts 6 to 24 V, but it runs from a small buck converter set to 9 V (2026-12-04), so motor spikes on the 18 V line never reach it. The buck sits on the rear tray floor under the UNO, fed by a thin branch with a 1 A fuse (`images/47_buck_converter.png`).
 - **Motors:** rated 7 to 15 V (John). A full pack is about 20.5 V, so cap the PWM at 70% in the sketch (`analogWrite` 180 out of 255). That gives about 14 V on a full pack and about 12.5 V near empty. A buck converter isn't needed.
 
 ## Wire routing (only the adapter's leads show)
@@ -110,7 +110,7 @@ Source: `antenna_pod.scad`. A round pod sits on top of the rear cover, held by 3
 - **Adapter leads** come out of the top of the adapter. They loop over and drop down inside the hood's tower, in the 16.5 mm gap in front of the adapter, to the left of the rocker switch. A 36 x 44 mm finger opening runs straight in through the hood's front slope and the tower's front face to the switch. Keep the leads and fuse holder to one side of the switch so the rocker stays clear. Inside, they run forward over the adapter's base onto the front of the battery's top, over its left edge, and down the gap outside the left cradle wall (the 35 x 10 x 35 fuse holder hangs there). Then they run forward along the left lane to the IBT-2s. They never pass through or under the battery. Because the leads sit inside the tower opening, the hood still lifts straight off over them, and you don't unplug anything to change the battery. Leave about 150 mm of slack so the adapter can be set beside the tank.
 - **Hidden side lanes:** two 13 mm channels run the length of the plate between the cradle walls and the hood's sides. Passages in both ends of the hood lead into the trays, and notches in each tray's rib let the wires pass under the boards.
 - **Motor wires** come up from the chassis through the plate's edge slots, which are under the hood, and run forward along the lanes to the IBT-2 motor terminals (left motor to the left driver).
-- **Signals** (UNO to both IBT-2s) and a thin 18 V feed to the UNO's VIN run along the right lane between the trays. The GPS wiring stays inside the rear cover.
+- **Signals** (UNO to both IBT-2s) and the thin fused 18 V branch to the buck converter run along the right lane between the trays. The GPS wiring stays inside the rear cover.
 - The USB-C port is reached through the window in the rear cover and is only used for programming.
 
 ## Rounded edges (5 mm)

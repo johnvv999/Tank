@@ -263,8 +263,18 @@ def wiring_drawing():
     ax.add_patch(Rectangle((18.5, 15), 35, 10, fc="#343a40", ec="k"))
     ax.text(36, 20, "fuse", color="white", fontsize=8, ha="center", va="center")
     path([(TOWER_CX - 4, PW / 2 - 4), (TOWER_CX - 27.5, 51), (TOWER_CX - 60, 50), (36, 31), (36, 12.5), (-8, 12.5), (-8, IBT_POS[0][1] + 12), (IBT_POS[0][0] + 44, IBT_POS[0][1] + 12)], PWR)
-    # thin 18 V feed to the UNO VIN along the right lane
-    path([(-12, PW / 2 + 2), (-4, PW / 2 + 2), (-4, PW - 6), (PL + 10, PW - 6), (PL + 10, uy + 40), (ux + 60, uy + 40)], PWR, lw=1.6)
+    # thin 18 V branch (1 A inline fuse at the tap) along the right lane to the buck converter under the UNO,
+    # then 9 V from the buck to the UNO's VIN (2026-12-04)
+    path([(-12, PW / 2 + 2), (-4, PW / 2 + 2), (-4, PW - 6), (PL + 10, PW - 6), (PL + 10, 40), (PL + 23, 40)], PWR, lw=1.6)
+    ax.add_patch(Rectangle((-8, PW / 2 + 14), 8, 14, fc="#343a40", ec="k"))
+    ax.annotate("1 A inline fuse on the thin branch,\nright where it taps off the 18 V lead", xy=(-4, PW / 2 + 28), xytext=(-FRONT_OVH - 20, PW + 22),
+                fontsize=9.5, arrowprops=dict(arrowstyle="->", lw=0.8))
+    BUCK = "#9c36b5"
+    ax.add_patch(Rectangle((PL + 23, 22), 17, 22, fc="#e5dbff", ec=BUCK, lw=1.6, ls="--", zorder=5))
+    ax.text(PL + 31.5, 33, "buck", fontsize=7.5, ha="center", va="center", color=BUCK, zorder=6)
+    path([(PL + 40, 30), (ux + 58, 30), (ux + 58, uy + 5)], BUCK, lw=1.8)
+    ax.annotate("buck converter (MP1584-type, 22 x 17 mm), set to 9 V,\nstuck to the tray floor UNDER the UNO, between its\nstandoffs. 9 V out goes to the UNO's VIN", xy=(PL + 31, 22), xytext=(PL + 20, -40),
+                fontsize=9.5, color=BUCK, arrowprops=dict(arrowstyle="->", lw=0.8, color=BUCK))
     # motor wires: up through the plate slots, along the lanes, into the IBT-2 motor terminals
     path([(65, 6.0), (65, 6.5), (-3, 6.5), (-3, IBT_POS[0][1] + 40), (IBT_POS[0][0] + 44, IBT_POS[0][1] + 40)], MOT)
     path([(65, PW - 6.0), (60, PW - 9.5), (-1, PW - 9.5), (-1, IBT_POS[1][1] + 40), (IBT_POS[1][0] + 44, IBT_POS[1][1] + 40)], MOT)
@@ -283,7 +293,8 @@ def wiring_drawing():
     ax.annotate("USB-C: only for programming", xy=(PL + REAR_OVH, uy + 30), xytext=(PL + REAR_OVH + 4, uy + 8), fontsize=9,
                 arrowprops=dict(arrowstyle="->", lw=0.8))
     from matplotlib.lines import Line2D
-    ax.legend(handles=[Line2D([], [], color=PWR, lw=3, label="18 V power (adapter leads), thin branch to UNO VIN"),
+    ax.legend(handles=[Line2D([], [], color=PWR, lw=3, label="18 V power (adapter leads), thin fused branch to the buck"),
+                       Line2D([], [], color="#9c36b5", lw=2, label="9 V from the buck to the UNO's VIN"),
                        Line2D([], [], color=MOT, lw=3, label="motor wires"),
                        Line2D([], [], color=SIG, lw=2, label="signals: UNO to IBT-2s and GPS")],
               loc="upper right", bbox_to_anchor=(1.0, 1.16), fontsize=10, frameon=False)
@@ -331,7 +342,10 @@ def wiring_drawing():
             "through the plate's edge slots under the hood. All runs between the trays use\n"
             "the two hidden side lanes, and they pass under the boards in the trays.\n\n"
             "Leave about 150 mm of slack in the adapter leads so the adapter can be set\n"
-            "beside the tank while the battery comes out.",
+            "beside the tank while the battery comes out.\n\n"
+            "The UNO runs from a small buck converter (9 V) instead of straight off the\n"
+            "pack, so motor spikes never reach its VIN. All grounds join at the battery\n"
+            "negative; the IBT-2 logic VCC still comes from the UNO's 5 V.",
             fontsize=10.5, va="top")
     fig.suptitle("Wire routing: only the adapter's leads show outside the casing", fontsize=16, x=0.02, ha="left", y=0.995)
     fig.savefig(os.path.join(OUT, "08_wiring.png"), dpi=110, bbox_inches="tight", facecolor="white")

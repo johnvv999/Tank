@@ -38,6 +38,7 @@ For a slick finish on the casing (hood and covers), use matte black PETG at 0.16
 | M3 x 16 + nyloc nut | 4 | Corners: down through tray tongue + base + plate, nut under the plate (no standoffs) |
 | M3 x 20 + nut | 8 | The IBT-2s |
 | M3 x 25 + nut | 8 | 4 for the UNO, 4 for the GPS (20 mm leaves no thread past the nut) |
+| Mini buck converter, 3 A (MP1584 type, about 22 x 17 mm) + 1 A inline fuse | 1 | 18 V down to 9 V for the UNO's VIN |
 | M3 x 10 + nut | 3 | Antenna pod to the rear cover (nuts inside the cover) |
 | 1/4-20 x 3/8" button-head bolt + 1/4" flat washer | 1 | Up through the pod lid into the antenna plate's welded nut |
 | Cable ties (small) | about 10 | Through the slots near each plate edge |
@@ -116,7 +117,11 @@ The hitch fixes on at the motor end: a flange under the plate with 2 screws thro
 The only wires that show outside the finished shell are the adapter's two leads.
 
 1. **Motors:** the motors are at the rear now, so their wires run forward the full length of the side lanes beside the cradle walls to the IBT-2 motor terminals at the front. Make sure the leads are long enough. Keep each motor on the IBT-2 it was on before the deck was turned round: the sketch's `MOTORS_AT_REAR = true` swaps the sides and the directions in software. Do a slow test drive first; if a track runs backwards, swap that motor's two wires.
-2. **Signals and UNO power:** run the UNO-to-IBT-2 signal wires, and a thin 18 V feed to the UNO's VIN, along the right lane between the trays. Each IBT-2 takes its logic VCC from the UNO's 5 V, never from the battery.
+2. **Signals and UNO power:** run the UNO-to-IBT-2 signal wires along the right lane between the trays. Each IBT-2 takes its logic VCC from the UNO's 5 V, never from the battery.
+   - The UNO is powered through a **buck converter** set to 9 V. Tap a thin wire off the 18 V lead after the main fuse, at the IBT-2 end, and put a 1 A inline fuse right at the tap. Run it along the right lane into the rear tray, to the buck's IN+. Run the buck's OUT+ to the UNO's VIN. Join all grounds (buck IN- and OUT-, UNO GND, IBT-2 B-) back to the battery negative.
+   - Set the buck to 9 V with a meter **before** you connect the UNO. Then stick it to the rear tray floor under the UNO, between its standoffs, with double-sided foam tape (picture below). There's 11 mm of room under the board.
+
+![](images/47_buck_converter.png)
 3. **Battery power** comes from the adapter in step 8. Its leads go to the IBT-2 B+ / B- terminals through the left lane.
 4. Tie the bundles down with cable ties through the slots near the plate edges, so nothing rides up into the hood.
 5. The motors are rated 7 to 15 V. The sketch must cap the motor PWM (`MOTOR_PWM_LIMIT`) so they never see the full 18 to 20 V. That cap is already on main.
