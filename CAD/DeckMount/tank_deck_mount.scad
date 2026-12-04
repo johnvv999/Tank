@@ -44,12 +44,15 @@ hole_sx  = 125; hole_sy = 120;
 hole_x   = [(plate_L - hole_sx)/2, (plate_L + hole_sx)/2];
 hole_y   = [(plate_W - hole_sy)/2, (plate_W + hole_sy)/2];
 screw_head_d = 6.5;   // room for an M3 pan/button head on the cradle floor
-// Rear hitch (hitch.scad) bolts up through the plate's two long rear slots
-// John measured (2026-11-25): slot centre line 10 mm in from the rear edge,
-// slots at y 20..62 and 82..114 from the long edge.  The clamp under the
-// plate stays clear of the rear corner screws' nuts (13.5 mm in from the rear edge).
-hitch_bolt_x = plate_L - 10;
-hitch_bolt_y = [26, 56, 86, 108];
+// Rear hitch (hitch.scad).  John turned the deck round on 2026-11-28 so the drive
+// motors are at the REAR.  That end of the plate has ONE long slot (John measured):
+// centre line 25 mm in from the edge, 3 mm wide, from 25 to 110 mm off the long edge.
+// Two countersunk M2.5 go down through the rear tray tongue, the base and that slot
+// into nuts in the hitch's flange under the plate.
+hitch_bolt_x = plate_L - 25;
+hitch_bolt_y = [32, 103];
+hb_d   = 2.9;      // M2.5 clearance (the slot is only 3 mm wide)
+hb_csk = 5.2;      // countersunk M2.5 head
 m3_csk = 6.4;      // countersunk M3 head
 
 /* ---------- battery + adapter ---------- */
@@ -60,18 +63,18 @@ end_clear = 0.8; side_clear = 1.0;   // 1.6 mm total on the length, 2 mm on the 
 
 /* ---------- trays ---------- */
 front_ovh = 62;    // front tray reaches this far past the front edge
-rear_ovh  = 80;    // rear tray reaches this far past the rear edge
+rear_ovh  = 90;    // rear tray reaches this far past the rear edge (was 80: the GPS antenna plug needs room to bend; more hits the raised rake link)
 tray_W    = 116;   // narrower than the plate, to clear the side frames
 lap_L     = 30;    // tongue length under the cradle
-lap_t     = 2;     // tongue thickness (half of the 4 mm floor)
+lap_t     = 4;     // tongue thickness (John: was 2, doubled; the cradle floor went from 4 to 6 to keep it flush)
 // The cradle's bottom is flat everywhere (prints with no supports). Its ends are 2 mm thick with an
 // open pocket on top; each tray's tongue lies in that pocket, flush with the cradle floor, and the
 // corner screws clamp tongue + cradle to the plate. So each tray sits 2 mm up (tray_z).
-tray_z    = lap_t;
+tray_z    = 2;     // cradle floor left under the tongue (floor_t - lap_t)
 lap_clear = 0.3;   // tongue tip to pocket end
 
 /* ---------- general ---------- */
-floor_t = 4.0; wall_t = 2.4; wall_h = 22; end_t = 1.6;
+floor_t = tray_z + lap_t; wall_t = 2.4; wall_h = 24; end_t = 1.6;   // floor 6, walls still stand 18 above it
 m3 = 3.4; standoff_h = 11;   // boards sit 16 above the plate, clear of all tray walls
 // tray strength (John: "make extensions thicker in case they are bumped")
 tray_t   = 5;     // tray floor past the plate edge
@@ -87,22 +90,27 @@ hood_end = 1.2;   // hood end walls (between battery and plate edge): 3 lines at
 case_top = floor_t + bat_cap_h - cap_h + 5;   // top of covers / start of the hood shoulder
 tower_clear = 2.5;                // around the adapter's tower
 tower_L = 30; tower_W = 30;       // adapter tower, measured by John (30 x 30)
-fuse_W  = 35; fuse_t = 10;        // inline fuse holder on the red lead, 35 x 10 x 35 (John): it must pass up through the tower opening
+fuse_W  = 35; fuse_t = 10;        // inline fuse holder on the red lead, 35 x 10 x 35 (John): it hangs beside the battery's left side, under the hood
 sw_from_front = 80;   // battery's flat front end to the upright's switch face, along the top (John)
-sw_drop = 40;  sw_win_w = 24; sw_win_h = 30;   // rocker switch on the tower's front face, centre about 40 mm below its top (from John's photo)
+sw_drop = 40;  sw_win_w = 36; sw_win_h = 44;   // finger opening (John: 24 x 30 was too small to reach through). Rocker switch on the tower's front face, centre about 40 mm below its top (from John's photo)
 hood_top = floor_t + bat_cap_h - 4;   // top 4 mm of the adapter shows
 lip_L    = 6;     // hood lips reaching over each cover
 cham     = 6;     // lip inset from the covers' long sides
 rnd      = 5;     // outside edge radius (John: "round all edges by 5mm")
 rim_r    = 1.2;   // tower top rim: the 2.4 mm wall can only take a 1.2 mm round
 lead_gap = 14;    // extra room in front of the adapter tower for its leads, the fuse holder and the switch rocker
-fit_gap  = 0.4;   // printing clearance where the hood meets the covers (end faces and lip seats)
+fit_gap  = 0.4;
+skirt_t = 1.6; skirt_h = 5; snap_d = 0.6;   // cover side skirts drop into a rabbet on the tray side walls, with snap bumps   // printing clearance where the hood meets the covers (end faces and lip seats)
 lane_w   = 13;    // hidden wire lanes between the cradle walls and the hood sides
 hook_w   = 50;    // cover hook width
 /* ---------- GPS antenna pod on the rear cover (antenna_pod.scad) ---------- */
 ant_c    = [-62, 60];   // pod centre in rear-cover coordinates (= 62 mm behind the plate's rear edge)
 ant_exit = [-62, 86];   // cable down into the rear tray, right above the GPS board
-ant_screw_r = 44; ant_screw_a = [90, 210, 330];
+ant_screw_r = 44; ant_screw_a = [90, 210, 330];   // original pattern (kept for reference)
+// Pod screws relative to ant_c.  The 210 deg hole of the original pattern fell 10 mm past the back of
+// the rear cover, so the cover only had 2 holes (John, 2026-11-29).  The third screw moved in to
+// (-18, -22): on the cover, with room for its nut inside the back wall, and clear of the cup's hub.
+ant_screws = [[0, 44], [44*cos(330), 44*sin(330)], [-18, -22]];
 $fn = 40;
 
 bay_L  = bat_L + 2*end_clear;  bay_W = bat_W + 2*side_clear;
@@ -129,8 +137,8 @@ module base() {
             for (y = [bay_y0 - wall_t, bay_y0 + bay_W])
                 translate([wall_x0, y, 0]) cube([plate_L - 2*wall_x0, wall_t, wall_h]);
         }
-        // tongue pockets: the top 2 mm of each end, open on top and at the end
-        for (x0 = [-1, plate_L - lap_L - lap_clear]) translate([x0, -1, lap_t]) cube([lap_L + lap_clear + 1, plate_W + 2, floor_t]);
+        // tongue pockets: the top 4 mm of each end (2 mm left under), open on top and at the end
+        for (x0 = [-1, plate_L - lap_L - lap_clear]) translate([x0, -1, tray_z]) cube([lap_L + lap_clear + 1, plate_W + 2, floor_t]);
         // windows under the middle of the battery
         for (x = [lap_L + 6, plate_L/2 + 3])
             translate([x, bay_y0 + 10, -1]) rrect(plate_L/2 - lap_L - 9, bay_W - 20, 4, floor_t + 2);
@@ -140,7 +148,7 @@ module base() {
         // corner screws
         for (x = hole_x, y = hole_y) translate([x, y, -1]) cylinder(d = m3, h = floor_t + 2);
         // rear hitch bolts (countersunk in the rear tray's tongue above)
-        for (y = hitch_bolt_y) translate([hitch_bolt_x, y, -1]) cylinder(d = m3, h = floor_t + 2);
+        for (y = hitch_bolt_y) translate([hitch_bolt_x, y, -1]) cylinder(d = hb_d, h = floor_t + 2);
         // finger scoops in the side walls to grip the battery
         for (y = [bay_y0 - wall_t - 1, bay_y0 + bay_W - 1])
             translate([plate_L/2, y, wall_h]) rotate([-90, 0, 0]) cylinder(d = 34, h = wall_t + 2);
@@ -153,7 +161,7 @@ module base() {
 ibt_holes = 40;   ibt_board = 50;      // Archive/MotorBox.f3d
 gps_holes = 38.1; gps_board = 43.2;    // Archive/GPSBox.f3d (SparkFun GPS-RTK2)
 uno_L = 68.6;  uno_W = 53.3;
-uno_holes = [[13.97, 2.54], [15.24, 50.80], [66.04, 7.62], [66.04, 35.56]];
+uno_holes = [[13.97, 2.54], [15.24, 50.80], [66.04, 7.62], [66.04, 35.56]];   // ABX00087 datasheet, top view, USB-C/barrel edge at x = 0
 
 function sq_holes(o, b, s) = [for (i = [0, 1], j = [0, 1]) [o[0] + (b - s)/2 + i*s, o[1] + (b - s)/2 + j*s]];
 module radial_standoff(p, c, d) {
@@ -169,14 +177,38 @@ module radial_slot(p, c) {
 ibt_pos = [[-front_ovh + 6, ty0 + side_t + 0.5], [-front_ovh + 6, plate_W - ty0 - side_t - 0.5 - ibt_board]];
 // rear tray is modelled at the front and then mirrored, so these X are "outboard distance"
 uno_pos = [-rear_ovh + 6, ty0 + side_t + 0.5];               // UNO 68.6 runs along X, USB-C + barrel jack face the rear
-gps_pos = [-rear_ovh + 12, plate_W - ty0 - side_t - 4 - gps_board];
+gps_pos = [-rear_ovh + bump_t + 1, plate_W - ty0 - side_t - 4 - gps_board];   // tight to the bumper (the board clears the corner gusset): about 40 mm in front of it for the antenna plug and its cable bend
 rear_hook_y = gps_pos[1] + gps_board/2;   // hook sits behind the GPS, clear of the USB window
-function uno_pts() = [for (h = uno_holes) [uno_pos[0] + h[0], uno_pos[1] + h[1]]];
+// The rear tray is modelled here and then mirrored in X, which would also mirror the hole pattern.
+// The board itself is turned round, not mirrored, so flip Y here: after the X mirror the pattern is the true top view.
+function uno_pts() = [for (h = uno_holes) [uno_pos[0] + h[0], uno_pos[1] + uno_W - h[1]]];
 
 // hook pocket in the bumper's outer face; the cover's tab drops into it
 module hook_pocket(ovh, yc) {
     translate([-ovh - 1, yc - hook_w/2 - 0.3, tray_t + bump_h - 8]) cube([3, hook_w + 0.6, 9]);       // 2 mm deep pocket
     translate([-ovh + 1.9, yc - hook_w/2 - 0.3, tray_t + bump_h - 7]) cube([1.7, hook_w + 0.6, 2]);   // groove for the nub
+}
+
+
+// ---- side locks: the bottom of each cover side wall carries a 1.6 mm skirt that drops 5 mm into a rabbet
+// cut in the outer top edge of the tray side wall (flush outside), and two snap bumps on the skirt click into
+// grooves in the rabbet. Modelled for the y = ty0 side; mirrored for the other side.
+function side_clip_x(ovh) = [-ovh + 0.3*ovh + 4, -0.3*ovh - 2];   // clip centres
+module y_both() { children(); translate([0, plate_W, 0]) mirror([0, 1, 0]) children(); }
+module tray_side_rabbet(ovh) {
+    zt = tray_t + bump_h;   // tray wall top (tray coordinates)
+    y_both() {
+        translate([-ovh + 6, ty0 - 1, zt - skirt_h - 0.2]) cube([ovh - 6, 1 + skirt_t + 0.2, skirt_h + 1]);
+        for (x = side_clip_x(ovh)) translate([x - 7.3, ty0 + skirt_t + 0.2 - 0.01, zt - skirt_h + 0.4]) cube([14.6, snap_d + 0.3, 1.4]);
+    }
+}
+module cover_side_skirt(ovh) {
+    zt = tray_z + tray_t + bump_h;   // cover bottom (world)
+    y_both() {
+        translate([-ovh + 6.3, ty0, zt - skirt_h]) cube([ovh - 6.3 - fit_gap - 0.3, skirt_t, skirt_h + 0.5]);
+        for (x = side_clip_x(ovh)) translate([x - 7, ty0 + skirt_t - 0.01, zt - skirt_h + 0.5])
+            hull() { cube([14, 0.01, 1.2]); translate([0, 0, 0.3]) cube([14, snap_d, 0.6]); }   // ramped both ways
+    }
 }
 
 module tray_body(ovh, hook_y) {
@@ -218,6 +250,7 @@ module tray_body(ovh, hook_y) {
         translate([-6, plate_W/2 - 8, tray_t]) cube([6, 16, rib_h + 1]);
         for (y = [ty0 + side_t, plate_W - ty0 - side_t - lane_w + 2]) translate([-6, y, tray_t]) cube([6, lane_w - 2, rib_h + 1]);
         hook_pocket(ovh, hook_y);
+        tray_side_rabbet(ovh);
     }
 }
 
@@ -249,15 +282,16 @@ module rear_tray_unmirrored() {
         for (p = uno_pts()) translate([p[0], p[1], -1]) cylinder(d = m3, h = tray_t + standoff_h + 2);
         // rear hitch: bolts through the tongue, and two countersunk M3 that tie the tray floor to the hitch beam
         for (y = hitch_bolt_y) translate([plate_L - hitch_bolt_x, y, -1]) {   // countersunk flush, the battery stands on them
-            cylinder(d = m3, h = lap_t + 2);
-            translate([0, 0, lap_t + 0.01 - (m3_csk - m3)/2]) cylinder(d1 = m3, d2 = m3_csk, h = (m3_csk - m3)/2 + 1);
+            cylinder(d = hb_d, h = lap_t + 2);
+            translate([0, 0, lap_t + 0.01 - (hb_csk - hb_d)/2]) cylinder(d1 = hb_d, d2 = hb_csk, h = (hb_csk - hb_d)/2 + 1);
         }
-        for (x = [-20, -60]) translate([x, plate_W/2 + 2.5, -1]) {
+        for (x = [-20, -60]) translate([x, plate_W/2 + 9, -1])   // y + 9: clear of the hitch cable channel and the UNO; fit before the GPS board
+            {
             cylinder(d = m3, h = tray_t + 2);
             translate([0, 0, tray_t + 1 - (m3_csk - m3)/2]) cylinder(d1 = m3, d2 = m3_csk, h = (m3_csk - m3)/2 + 0.01);
         }
         // wire pass-through between the UNO and the GPS (the hitch servo cable comes up here too)
-        translate([-10, plate_W/2, -1]) rotate([0, 0, 90]) slot(30, 7, tray_t + 2);
+        translate([-45, 56, -1]) rotate([0, 0, 90]) slot(28, 7, tray_t + 2);   // y 42..70: clear of the GPS standoff (it cut under it before), the UNO holes and the hitch screws; meets the hitch cable channel
         for (p = sq_holes(gps_pos, gps_board, gps_holes))
             radial_slot(p, [gps_pos[0] + gps_board/2, gps_pos[1] + gps_board/2]);
     }
@@ -329,8 +363,9 @@ module hood() {
         for (x = [-1, plate_L - hood_end - 1], y = [case_t + 0.3, plate_W - case_t - 0.3 - lane_w])
             translate([x, y, floor_t - 1]) cube([hood_end + 2, lane_w, 13]);
         // finger window for the adapter's rocker switch, in the tower's front face
-        translate([tw_cx - tw_L/2 - 40, plate_W/2 - sw_win_w/2, floor_t + bat_cap_h - sw_drop - sw_win_h/2])
-            rotate([0, 90, 0]) translate([-sw_win_h, 0, 0]) rrect(sw_win_h, sw_win_w, 4, 40 + case_t + 1);
+        // straight-through finger opening, cut from the front edge so it opens the whole slope in front of the switch
+        translate([-5, plate_W/2 - sw_win_w/2, floor_t + bat_cap_h - sw_drop - sw_win_h/2])
+            rotate([0, 90, 0]) translate([-sw_win_h, 0, 0]) rrect(sw_win_h, sw_win_w, 8, tw_cx - tw_L/2 + 5 + case_t + 1);
         // decorative grooves along the sides
         for (z = [case_top - 18, case_top - 26]) for (y = [-1, plate_W - 0.8])
             translate([14, y, z]) cube([plate_L - 28, 1.8, 1.6]);
@@ -372,6 +407,7 @@ module cover_body(ovh, hook_y) {
             // hook tab: drops into the bumper pocket, nub clicks into the groove
             translate([-ovh + 0.3, hook_y - hook_w/2, tray_z + tray_t + bump_h - 7.7]) cube([1.7, hook_w, 8]);
             translate([-ovh + 1.9, hook_y - hook_w/2, tray_z + tray_t + bump_h - 6.8]) cube([1.2, hook_w, 1.6]);
+            cover_side_skirt(ovh);
         }
         lip_solid(fit_gap);   // seat for the hood's lip
         // sliding gap between the cover's plate end and the hood's end wall
@@ -395,7 +431,7 @@ module rear_cover_unmirrored() {
         // antenna cable comes down from the pod here (an SMA plug passes a 10 mm hole)
         translate([ant_exit[0], ant_exit[1], case_top - 5]) cylinder(d = 10, h = 10);
         // 3x M3 holding the antenna pod (nuts inside the cover)
-        for (a = ant_screw_a) translate([ant_c[0] + ant_screw_r*cos(a), ant_c[1] + ant_screw_r*sin(a), case_top - 5]) cylinder(d = m3, h = 10);
+        for (p = ant_screws) translate([ant_c[0] + p[0], ant_c[1] + p[1], case_top - 5]) cylinder(d = m3, h = 10);
         // vents moved to the side next to the UNO (the pod covers the top)
         for (i = [0:5]) translate([-rear_ovh + 14 + i*9, ty0 - 1, tray_z + tray_t + bump_h + 12]) cube([3.2, case_t + 2, 24]);
     }
@@ -419,8 +455,9 @@ module cap_ghost() {
 module switch_ghost() {   // rocker switch on the tower's front face
     translate([tower_cx - tower_L/2 - 4, plate_W/2 - 7.5, floor_t + bat_cap_h - sw_drop - 10]) cube([4, 15, 20]);
 }
-module fuse_ghost() {     // inline fuse holder, hanging in the lead gap in front of the tower
-    translate([tower_cx - tower_L/2 - tower_clear - lead_gap + 2, plate_W/2 - fuse_W/2, floor_t + bat_cap_h - cap_h + 9]) cube([fuse_t, fuse_W, 35]);
+module fuse_ghost() {     // inline fuse holder on the red lead, hanging upright in the gap outside the left cradle wall,
+                          // well in front of the battery's release button (not in front of the switch)
+    translate([36 - fuse_W/2, 15, 22]) cube([fuse_W, fuse_t, 35]);
 }
 module boards_ghost() {
     z = tray_z + tray_t + standoff_h;

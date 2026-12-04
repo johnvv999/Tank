@@ -19,18 +19,32 @@ module treads() { // grousers along the bottom run
 module wheels() {
     for (p = trk_pts) translate([p[0], trk_W/2, p[1]]) rotate([90, 0, 0]) cylinder(r = p[2] - trk_t - 2, h = trk_W - 10, center = true, $fn = 60);
 }
-if (what == "tracks") for (y = trk_y) translate([0, y, 0]) { track_loop(); treads(); }
-if (what == "wheels") for (y = trk_y) translate([0, y, 0]) wheels();
+// John turned the deck round on 2026-11-28: the drive motors are now at the REAR (+x).
+// The chassis below is traced from the old orientation, so turn it round under the deck.
+module chassis_turned() { translate([plate_L, 0, 0]) mirror([1, 0, 0]) children(); }
+if (what == "tracks") chassis_turned() for (y = trk_y) translate([0, y, 0]) { track_loop(); treads(); }
+if (what == "wheels") chassis_turned() for (y = trk_y) translate([0, y, 0]) wheels();
+// steel end brackets, leaning outward (John measured 2026-11-28, from the plate edge and top):
+// motor end top edge 38 out, 27 down, 27 tall; GPS end top edge 72 out, 72 down (height assumed 27).
+// The lean angle is assumed (25 deg).
+module end_bracket(x_top, z_top, h, dir) {
+    lean = 25;
+    hull() for (p = [[x_top, z_top], [x_top - dir*h*tan(lean), z_top - h]])
+        translate([p[0] - 1, 6, p[1] - 2]) cube([2, plate_W - 12, 2]);   // top edge exactly at z_top
+}
 if (what == "frame") {
     translate([0, 0, -3]) rrect(plate_L, plate_W, plate_r, 3);   // 3 mm plate
+    end_bracket(plate_L + 38, -27, 27, 1);
+    end_bracket(-72, -72, 27, -1);
+    translate([plate_L - 75, 8, -3 - 40 - 32]) cube([75 + 20, plate_W - 16, 32]);   // drive motors + gearboxes envelope: top 40 under the plate, 75 in from the edge (John)
+}
+if (what == "frame") chassis_turned() {
     // side plates: top 30 mm below the plate, running 100 mm past its rear edge
     for (y = [-6, plate_W]) translate([0, y + 6, 0]) rotate([90, 0, 0]) linear_extrude(6)
         polygon([[-30, -40], [-30, -100], [plate_L + 100, -100], [plate_L + 100, -30], [40, -30], [20, -40]]);
     for (y = [-6, plate_W]) for (p = trk_pts) translate([p[0], y + 3, p[1]]) rotate([90, 0, 0]) cylinder(d = 10, h = 14, center = true);   // axles
     translate([-30, 0, -100]) cube([plate_L + 130, plate_W, 3]);   // belly plate
-    translate([plate_L + 92, 0, -36]) cube([8, plate_W, 6]);       // rear cross bar
     for (x = hole_x, y = hole_y) translate([x, y, -30]) cylinder(d = 6, h = 27, $fn = 6);   // corner standoffs
-    for (y = [10, plate_W - 40]) translate([40, y, -75]) rotate([0, 90, 0]) cylinder(d = 25, h = 50);  // motors (stand-in)
 }
 if (what == "base") base();
 if (what == "trays") { front_tray(); rear_tray(); }
@@ -41,19 +55,26 @@ if (what == "adapter") translate([0,0,cap_lift]) cap_ghost();
 if (what == "ibt_pcb") for (o = ibt_pos) translate([o[0], o[1], tray_z + tray_t + standoff_h]) cube([ibt_board, ibt_board, 1.6]);
 if (what == "ibt_sink") for (o = ibt_pos) translate([o[0] + 5, o[1] + 5, tray_z + tray_t + standoff_h + 1.6]) { cube([40, 40, 6]); for (i = [0:7]) translate([1 + i*5.2, 0, 6]) cube([2, 40, 35]); }
 if (what == "uno") translate([plate_L, 0, 0]) mirror([1,0,0]) translate([uno_pos[0], uno_pos[1], tray_z + tray_t + standoff_h]) cube([uno_L, uno_W, 1.6]);
-if (what == "uno_parts") translate([plate_L, 0, 0]) mirror([1,0,0]) translate([uno_pos[0], uno_pos[1], tray_z + tray_t + standoff_h + 1.6]) { translate([-1, 32, 0]) cube([8, 9, 3.3]); translate([-2, 3, 0]) cube([14, 9, 11]); translate([20, 2, 0]) cube([45, 2.5, 8.5]); translate([15, 49, 0]) cube([50, 2.5, 8.5]); }
+if (what == "uno_parts") translate([plate_L, 0, 0]) mirror([1,0,0]) translate([uno_pos[0], uno_pos[1], tray_z + tray_t + standoff_h + 1.6]) translate([0, uno_W, 0]) mirror([0, 1, 0]) { translate([-1, 32, 0]) cube([8, 9, 3.3]); translate([-2, 3, 0]) cube([14, 9, 11]); translate([20, 2, 0]) cube([45, 2.5, 8.5]); translate([15, 49, 0]) cube([50, 2.5, 8.5]); }
 if (what == "gps") translate([plate_L, 0, 0]) mirror([1,0,0]) translate([gps_pos[0], gps_pos[1], tray_z + tray_t + standoff_h]) cube([gps_board, gps_board, 1.6]);
-// the adapter's leads: out of the top, a short loop, then down inside the hood in front of the adapter
-module lead(dy) {
-    zt = floor_t + bat_cap_h + cap_lift;
-    pts = [[tower_cx + 4, plate_W/2 + dy, zt - 2], [tower_cx + 2, plate_W/2 + dy, zt + 10], [tower_cx - 12, plate_W/2 + dy, zt + 14],
-           [tower_cx - 25, plate_W/2 + dy, zt + 6], [tower_cx - 26, plate_W/2 + dy, zt - 30], [tower_cx - 27, plate_W/2 + dy, floor_t + 75]];
+// the adapter's leads: out of the top, a short loop, down in front of the upright to the LEFT of the
+// rocker switch, forward over the adapter's base onto the front of the battery top, over the battery's
+// left edge and down the gap outside the cradle wall (fuse holder on the red lead hangs there), then
+// forward along the left wire lane under the hood end into the front tray.
+module lead(k) {   // k = 0 red, 1 black
+    zt = floor_t + bat_cap_h;  zb = floor_t + bat_cap_h - cap_h;   // adapter top, battery top
+    yl = 51 + 4.6*k;  xd = 36 + 5*k;  yg = k ? 9 : 20;  yl2 = k ? 6.5 : 12;
+    up = [[tower_cx + 4, plate_W/2 - 4 + 5*k, zt - 2], [tower_cx + 2, plate_W/2 - 4 + 5*k, zt + 10], [tower_cx - 14, yl, zt + 13],
+          [tower_cx - 27.5, yl, zt + 4], [tower_cx - 27.5, yl, zb + 8 + 2.3]];
+    dn = [[tower_cx - 54 - 3*k, yl, zb + 8 + 2.3], [tower_cx - 60 - 3*k, yl - 1, zb + 2.3], [xd, 31, zb + 2.3], [xd, 26, zb + 1],
+          [xd, yg, zb - 6], [xd, yg, 16], [xd - 4, yl2, floor_t + 3], [-6, yl2, floor_t + 3]];
+    pts = concat([for (p = up) p + [0, 0, cap_lift]], dn);
     for (i = [0 : len(pts) - 2]) hull() { translate(pts[i]) sphere(d = 4.5, $fn = 16); translate(pts[i + 1]) sphere(d = 4.5, $fn = 16); }
 }
-if (what == "lead_red") lead(-3);
+if (what == "lead_red") lead(0);
 if (what == "switch") translate([0, 0, cap_lift]) switch_ghost();
-if (what == "fuse") translate([0, 0, cap_lift]) fuse_ghost();
-if (what == "lead_black") lead(3);
+if (what == "fuse") fuse_ghost();
+if (what == "lead_black") lead(1);
 
 // ---- Ryobi P108 stand-in for the pictures: flat front, curved rear, two release
 // buttons on the long sides flanking the stem (under the adapter's base).

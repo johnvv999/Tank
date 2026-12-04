@@ -41,7 +41,7 @@ WALL, WALL_H, END_WALL, END_H = 2.4, 22.0, 1.2, 12.0
 BAY_L, BAY_W = BL + 1.6, BW + 2.0
 STANDOFF, LIP_H = 11.0, 10.0
 # trays (match tank_deck_mount.scad)
-FRONT_OVH, REAR_OVH, TRAY_W, LAP_L, LAP_T = 62, 80, 116, 30.0, 2.0
+FRONT_OVH, REAR_OVH, TRAY_W, LAP_L, LAP_T = 62, 90, 116, 30.0, 4.0
 TRAY_T = 5.0
 CASE_TOP, SHOULDER, TOWER_OUT, HOOD_TOP = FLOOR + 65.0, 70.1, 30 + 5 + 14 + 4.8, FLOOR + 146.0
 TOWER_CX = (PL - BAY_L) / 2 + 0.8 + 80 + 15   # upright: switch face 80 mm behind the battery's front end (John)
@@ -138,7 +138,7 @@ def fit_drawing():
     ax.text(ux + 34, uy + 26, "UNO R4 WiFi\n68.6 x 53.3", color="white", ha="center", va="center", fontsize=9)
     ax.annotate("USB-C faces\nthe rear", xy=(PL + REAR_OVH - 6, uy + 30), xytext=(PL + REAR_OVH + 6, uy + 26),
                 fontsize=9, arrowprops=dict(arrowstyle="->", lw=0.8))
-    gx, gy = PL + REAR_OVH - 12 - 43.2, PW - ty0 - 7 - 43.2
+    gx, gy = PL + REAR_OVH - 6 - 43.2, PW - ty0 - 7 - 43.2
     ax.add_patch(Rectangle((gx, gy), 43.2, 43.2, fc=RED, ec="k", alpha=0.8))
     ax.text(gx + 21.6, gy + 21.6, "GPS\n43 x 43", color="white", ha="center", va="center", fontsize=9)
     for x in (0, PL):
@@ -193,7 +193,7 @@ def fit_drawing():
                 ha="center", fontsize=10, arrowprops=dict(arrowstyle="-|>", lw=2, color="#2b8a3e"))
     dim(ax, (PL, FLOOR), (PL, FLOOR + TOTAL_H), "150", off=26, side=-1)
     dim(ax, (-FRONT_OVH, zb), (-FRONT_OVH, zb + 43), "≈43", off=8, fs=9)
-    ax.text(PL / 2, -14, "tray tongue (2) slides under the cradle's stepped floor; the kit's corner screws clamp both",
+    ax.text(PL / 2, -14, "tray tongue (4) slides under the cradle's stepped floor; the kit's corner screws clamp both",
             ha="center", fontsize=9, color="#495057")
     ax.set_title("Side view (mm), front on the left. Black line = casing", fontsize=13, loc="left")
     ax.set_xlim(-FRONT_OVH - 22, PL + REAR_OVH + 30); ax.set_ylim(-22, FLOOR + TOTAL_H + 34)
@@ -236,7 +236,7 @@ def wiring_drawing():
     for y in (by0 - 1 - WALL, by0 + BW + 1):
         ax.add_patch(Rectangle((bx0 + 3, y), BAY_L - 8, WALL, fc=BLUE, ec="none", alpha=0.6))
     ax.add_patch(Rectangle((bx0, by0), BL, BW, fc=ORANGE, ec="k", alpha=0.35))
-    ax.add_patch(Rectangle(((PL - AD_L) / 2, (PW - AD_W) / 2), AD_L, AD_W, fc=YEL, ec="k", alpha=0.5))
+    ax.add_patch(Rectangle((TOWER_CX - 55, (PW - AD_W) / 2), AD_L, AD_W, fc=YEL, ec="k", alpha=0.5))
     ax.add_patch(Rectangle((TOWER_CX - 15, PW / 2 - 15), 30, 30, fc=YEL, ec="k"))
     ax.add_patch(Rectangle((TW_CX - 24.5, PW / 2 - 19.5), 49, 39, fc="none", ec="#212529", lw=1.6, ls=":"))
     ax.text(TOWER_CX, PW / 2, "adapter\n30 x 30", ha="center", va="center", fontsize=9)
@@ -247,20 +247,34 @@ def wiring_drawing():
     ux, uy = PL + REAR_OVH - 6 - 68.6, ty0 + 3.5
     ax.add_patch(Rectangle((ux, uy), 68.6, 53.3, fc="#0b7285", ec="k", alpha=0.75))
     ax.text(ux + 34, uy + 26, "UNO R4", color="white", ha="center", va="center", fontsize=9)
-    gx, gy = PL + REAR_OVH - 12 - 43.2, PW - ty0 - 7 - 43.2
+    gx, gy = PL + REAR_OVH - 6 - 43.2, PW - ty0 - 7 - 43.2
     ax.add_patch(Rectangle((gx, gy), 43.2, 43.2, fc=RED, ec="k", alpha=0.6))
     ax.text(gx + 21.6, gy + 21.6, "GPS", color="white", ha="center", va="center", fontsize=9)
     # plate slots the motor wires come up through (approximate, from the plate scan)
-    for y in (6.0, PW - 6.0):
-        ax.add_patch(FancyBboxPatch((40, y - 1.4), 50, 2.8, boxstyle="round,pad=0,rounding_size=1.4", fc="white", ec="k", lw=0.8))
+    for y in (6.0, PW - 6.0):   # chassis turned round 2026-11-28 (motors at the rear), so the slots moved with it
+        ax.add_patch(FancyBboxPatch((PL - 90, y - 1.4), 50, 2.8, boxstyle="round,pad=0,rounding_size=1.4", fc="white", ec="k", lw=0.8))
     def path(pts, col, lw=3.2, ls="-"):
         xs, ys = zip(*pts); ax.plot(xs, ys, color=col, lw=lw, ls=ls, solid_capstyle="round", solid_joinstyle="round")
     PWR, MOT, SIG = "#e03131", "#f08c00", "#1c7ed6"
-    # power: adapter leads drop down in front of the adapter, cross the battery top to the left lane, forward to both IBT-2s
-    path([(TW_CX - 25, PW / 2 + 4), (TW_CX - 25, 12.5), (-8, 12.5), (-8, IBT_POS[0][1] + 12), (IBT_POS[0][0] + 44, IBT_POS[0][1] + 12)], PWR)
-    path([(-8, 12.5), (-8, PW / 2), (-16, PW / 2), (-16, IBT_POS[1][1] + 12), (IBT_POS[1][0] + 44, IBT_POS[1][1] + 12)], PWR, lw=2.6)
-    # thin 18 V feed to the UNO VIN along the right lane
-    path([(-12, PW / 2 + 2), (-4, PW / 2 + 2), (-4, PW - 6), (PL + 10, PW - 6), (PL + 10, uy + 40), (ux + 60, uy + 40)], PWR, lw=1.6)
+    # power: adapter leads drop down in front of the upright, LEFT of the switch, forward over the adapter base
+    # onto the front of the battery top, over its left edge, down beside it (fuse holder there), forward in the left lane
+    ax.add_patch(Rectangle((TOWER_CX - 19, PW / 2 - 7.5), 4, 15, fc="#212529", ec="none"))
+    ax.text(TOWER_CX - 21, PW / 2 + 9, "switch", fontsize=8, ha="right")
+    ax.add_patch(Rectangle((18.5, 15), 35, 10, fc="#343a40", ec="k"))
+    ax.text(36, 20, "fuse", color="white", fontsize=8, ha="center", va="center")
+    path([(TOWER_CX - 4, PW / 2 - 4), (TOWER_CX - 27.5, 51), (TOWER_CX - 60, 50), (36, 31), (36, 12.5), (-8, 12.5), (-8, IBT_POS[0][1] + 12), (IBT_POS[0][0] + 44, IBT_POS[0][1] + 12)], PWR)
+    # thin 18 V branch (1 A inline fuse at the tap) along the right lane to the buck converter under the UNO,
+    # then 9 V from the buck to the UNO's VIN (2026-12-04)
+    path([(-12, PW / 2 + 2), (-4, PW / 2 + 2), (-4, PW - 6), (PL + 10, PW - 6), (PL + 10, 40), (PL + 23, 40)], PWR, lw=1.6)
+    ax.add_patch(Rectangle((-8, PW / 2 + 14), 8, 14, fc="#343a40", ec="k"))
+    ax.annotate("1 A inline fuse on the thin branch,\nright where it taps off the 18 V lead", xy=(-4, PW / 2 + 28), xytext=(-FRONT_OVH - 20, PW + 22),
+                fontsize=9.5, arrowprops=dict(arrowstyle="->", lw=0.8))
+    BUCK = "#9c36b5"
+    ax.add_patch(Rectangle((PL + 23, 22), 17, 22, fc="#e5dbff", ec=BUCK, lw=1.6, ls="--", zorder=5))
+    ax.text(PL + 31.5, 33, "buck", fontsize=7.5, ha="center", va="center", color=BUCK, zorder=6)
+    path([(PL + 40, 30), (ux + 58, 30), (ux + 58, uy + 5)], BUCK, lw=1.8)
+    ax.annotate("buck converter (MP1584-type, 22 x 17 mm), set to 9 V,\nstuck to the tray floor UNDER the UNO, between its\nstandoffs. 9 V out goes to the UNO's VIN", xy=(PL + 31, 22), xytext=(PL + 20, -40),
+                fontsize=9.5, color=BUCK, arrowprops=dict(arrowstyle="->", lw=0.8, color=BUCK))
     # motor wires: up through the plate slots, along the lanes, into the IBT-2 motor terminals
     path([(65, 6.0), (65, 6.5), (-3, 6.5), (-3, IBT_POS[0][1] + 40), (IBT_POS[0][0] + 44, IBT_POS[0][1] + 40)], MOT)
     path([(65, PW - 6.0), (60, PW - 9.5), (-1, PW - 9.5), (-1, IBT_POS[1][1] + 40), (IBT_POS[1][0] + 44, IBT_POS[1][1] + 40)], MOT)
@@ -268,54 +282,70 @@ def wiring_drawing():
     path([(ux + 50, uy + 48), (PL + 6, uy + 48), (PL + 6, PW - 12.5), (-6, PW - 12.5), (-6, PW / 2 + 10), (IBT_POS[0][0] + 44, IBT_POS[0][1] + 30)], SIG, lw=2)
     path([(-6, PW / 2 + 10), (-6, IBT_POS[1][1] + 25), (IBT_POS[1][0] + 44, IBT_POS[1][1] + 25)], SIG, lw=2)
     path([(ux + 20, uy + 50), (gx + 10, gy + 5)], SIG, lw=2)
-    ax.annotate("adapter leads leave its top and drop down\ninside the hood, in the 12 mm gap in front\nof the adapter (dotted = hood opening)",
-                xy=(TW_CX - 25, PW / 2 + 4), xytext=(TW_CX - 60, PW + 22), fontsize=9.5, arrowprops=dict(arrowstyle="->", lw=0.8))
+    ax.annotate("adapter leads: down the front of the upright to the\nLEFT of the switch, forward over the front of the battery\ntop, then down beside its left side (not through it)",
+                xy=(TOWER_CX - 27.5, 51), xytext=(TW_CX - 75, PW + 22), fontsize=9.5, arrowprops=dict(arrowstyle="->", lw=0.8))
     ax.annotate("hidden wire lanes under the hood\n(13 mm wide, between the cradle walls\nand the hood sides)", xy=(110, PW - 9), xytext=(150, PW + 22),
                 fontsize=9.5, arrowprops=dict(arrowstyle="->", lw=0.8))
-    ax.annotate("motor wires come up from the chassis\nthrough the plate's edge slots", xy=(80, 6), xytext=(60, -30),
+    ax.annotate("motor wires come up from the chassis\nthrough the plate's edge slots", xy=(PL - 65, 6), xytext=(60, -30),
                 fontsize=9.5, arrowprops=dict(arrowstyle="->", lw=0.8))
     ax.annotate("lanes continue into the trays through\npassages in the hood ends and notches\nin the tray rib, under the boards", xy=(-3, 9), xytext=(-FRONT_OVH - 10, -30),
                 fontsize=9.5, arrowprops=dict(arrowstyle="->", lw=0.8))
     ax.annotate("USB-C: only for programming", xy=(PL + REAR_OVH, uy + 30), xytext=(PL + REAR_OVH + 4, uy + 8), fontsize=9,
                 arrowprops=dict(arrowstyle="->", lw=0.8))
     from matplotlib.lines import Line2D
-    ax.legend(handles=[Line2D([], [], color=PWR, lw=3, label="18 V power (adapter leads), thin branch to UNO VIN"),
+    ax.legend(handles=[Line2D([], [], color=PWR, lw=3, label="18 V power (adapter leads), thin fused branch to the buck"),
+                       Line2D([], [], color="#9c36b5", lw=2, label="9 V from the buck to the UNO's VIN"),
                        Line2D([], [], color=MOT, lw=3, label="motor wires"),
                        Line2D([], [], color=SIG, lw=2, label="signals: UNO to IBT-2s and GPS")],
-              loc="upper right", bbox_to_anchor=(1.0, 1.08), fontsize=10, frameon=False)
+              loc="upper right", bbox_to_anchor=(1.0, 1.16), fontsize=10, frameon=False)
     ax.set_title("Top view with the casing removed (mm). Front on the left.", fontsize=13, loc="left")
     ax.set_xlim(-FRONT_OVH - 25, PL + REAR_OVH + 70); ax.set_ylim(-48, PW + 40); ax.set_aspect("equal"); ax.axis("off")
 
-    # side detail: the adapter leads
-    ax = fig.add_axes([0.05, 0.02, 0.45, 0.3])
-    top = FLOOR + TOTAL_H
-    ax.add_patch(Rectangle((0, FLOOR), PL, BODY_H, fc=ORANGE, ec="k", alpha=0.35))
-    ax.add_patch(Rectangle(((PL - AD_L) / 2, FLOOR + BODY_H), AD_L, 8, fc=YEL, ec="k"))
-    ax.add_patch(Rectangle((TOWER_CX - 15, FLOOR + BODY_H + 8), 30, AD_H - 8, fc=YEL, ec="k"))
-    hx = [0, 0, TW_CX - TOWER_OUT / 2, TW_CX - TOWER_OUT / 2]
-    hz = [FLOOR, CASE_TOP, CASE_TOP + SHOULDER, HOOD_TOP]
-    ax.plot(hx, hz, color="#212529", lw=2.2)
-    ax.plot([PL - x for x in hx][::-1] + [], hz[::-1], color="#212529", lw=2.2) if False else ax.plot([PL, PL, TW_CX + TOWER_OUT / 2, TW_CX + TOWER_OUT / 2], hz, color="#212529", lw=2.2)
-    lx = PL / 2 - 20.5
-    ax.plot([PL / 2 - 5, PL / 2 - 5, lx - 5, lx - 6, lx - 6, 14, 14, 14], [top - 1, top + 12, top + 12, top - 6, FLOOR + BODY_H + 12, FLOOR + BODY_H + 4, 30, FLOOR + 3],
-            color=PWR, lw=3, solid_joinstyle="round")
-    ax.text(PL / 2 + 6, top + 14, "only this loop of the adapter leads is outside", fontsize=10, color=PWR)
-    ax.text(16, 34, "down the side of the battery\ninto the wire lane", fontsize=9, color=PWR)
-    ax.text(PL + 6, CASE_TOP, "hood", fontsize=10)
-    ax.set_title("Adapter leads, side view", fontsize=12, loc="left")
-    ax.set_xlim(-10, PL + 70); ax.set_ylim(-4, top + 26); ax.set_aspect("equal"); ax.axis("off")
+    # front view (looking at the tank's front): where the adapter leads really go
+    ax = fig.add_axes([0.03, 0.0, 0.5, 0.33])
+    top = FLOOR + TOTAL_H; BT = FLOOR + BODY_H
+    by0 = (PW - BW) / 2; wy = by0 - 1 - WALL
+    ax.add_patch(Rectangle((0, 0), PW, FLOOR, fc="#ced4da", ec="k"))
+    for y in (wy, PW - wy - WALL):
+        ax.add_patch(Rectangle((y, FLOOR), WALL, WALL_H, fc=BLUE, ec="none", alpha=0.7))
+    ax.add_patch(Rectangle((by0, FLOOR), BW, BODY_H, fc=ORANGE, ec="k", alpha=0.35))
+    ax.text(PW / 2, FLOOR + 22, "battery", ha="center", fontsize=10)
+    ax.add_patch(Rectangle(((PW - AD_W) / 2, BT), AD_W, 8, fc=YEL, ec="k"))
+    ax.add_patch(Rectangle((PW / 2 - 15, BT + 8), 30, AD_H - 8, fc=YEL, ec="k"))
+    ax.add_patch(Rectangle((PW / 2 - 7.5, top - 50), 15, 20, fc="#212529", ec="k"))
+    ax.annotate("switch", xy=(PW / 2 + 7.5, top - 40), xytext=(PW / 2 + 34, top - 22), fontsize=9.5, arrowprops=dict(arrowstyle="->", lw=0.8))
+    hw = 19.5 + 2.4
+    ax.plot([0, 0, PW / 2 - hw, PW / 2 - hw], [FLOOR, CASE_TOP, CASE_TOP + SHOULDER, HOOD_TOP], color="#212529", lw=2.2)
+    ax.plot([PW, PW, PW / 2 + hw, PW / 2 + hw], [FLOOR, CASE_TOP, CASE_TOP + SHOULDER, HOOD_TOP], color="#212529", lw=2.2)
+    ax.add_patch(Rectangle((2.7, FLOOR), LANE_W, 12, fc="#fff3bf", ec="#e8b100", ls="--"))
+    ax.add_patch(Rectangle((15, 22), 10, 35, fc="#343a40", ec="k"))
+    ax.annotate("fuse holder hangs here,\nbeside the battery", xy=(15, 45), xytext=(-60, 70), fontsize=9.5, arrowprops=dict(arrowstyle="->", lw=0.8))
+    ax.plot([PW / 2 - 4, PW / 2 - 4, 51, 51, 50, 31, 26, 20, 20, 12, 12], [top - 2, top + 12, top + 12, BT + 10, BT + 2.5, BT + 2.5, BT + 1, BT - 6, 16, FLOOR + 3, FLOOR + 3],
+            color=PWR, lw=3, solid_joinstyle="round", solid_capstyle="round")
+    ax.annotate("leads drop LEFT of the switch,\ncross the battery's top near its\nfront end, then go down OUTSIDE\nthe cradle wall into the left lane", xy=(22, 30), xytext=(-62, 2),
+                fontsize=9.5, color=PWR, arrowprops=dict(arrowstyle="->", lw=0.8, color=PWR))
+    ax.text(PW + 4, CASE_TOP - 10, "hood", fontsize=10)
+    ax.text(8, -10, "tank's LEFT side", fontsize=9.5, ha="center", va="top", weight="bold")
+    ax.text(PW - 8, -10, "RIGHT side", fontsize=9.5, ha="center", va="top", weight="bold")
+    ax.set_title("Adapter leads, looking at the front of the tank (hood shown as an outline)", fontsize=12, loc="left")
+    ax.set_xlim(PW + 30, -65); ax.set_ylim(-22, top + 22); ax.set_aspect("equal"); ax.axis("off")
 
     ax = fig.add_axes([0.55, 0.02, 0.43, 0.27]); ax.axis("off")
     ax.text(0, 0.98, "Why it's routed this way", fontsize=13, weight="bold", va="top")
     ax.text(0, 0.86,
-            "The adapter's leads go down inside the hood's tower, in front of the adapter.\n"
-            "So the hood still lifts straight off over the adapter and its leads, and you\n"
+            "The adapter's leads go down inside the hood's tower, in front of the adapter\n"
+            "and to the left of its switch, so your finger reaches the switch. They cross\n"
+            "the front of the battery's top and go down beside it, outside the cradle wall.\n"
+            "So the hood still lifts straight off, the battery lifts out past them, and you\n"
             "don't have to unplug anything to change the battery.\n\n"
             "Everything else stays inside the casing. Motor wires come up from the chassis\n"
             "through the plate's edge slots under the hood. All runs between the trays use\n"
             "the two hidden side lanes, and they pass under the boards in the trays.\n\n"
             "Leave about 150 mm of slack in the adapter leads so the adapter can be set\n"
-            "beside the tank while the battery comes out.",
+            "beside the tank while the battery comes out.\n\n"
+            "The UNO runs from a small buck converter (9 V) instead of straight off the\n"
+            "pack, so motor spikes never reach its VIN. All grounds join at the battery\n"
+            "negative; the IBT-2 logic VCC still comes from the UNO's 5 V.",
             fontsize=10.5, va="top")
     fig.suptitle("Wire routing: only the adapter's leads show outside the casing", fontsize=16, x=0.02, ha="left", y=0.995)
     fig.savefig(os.path.join(OUT, "08_wiring.png"), dpi=110, bbox_inches="tight", facecolor="white")
